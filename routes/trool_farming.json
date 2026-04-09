@@ -1,0 +1,104 @@
+{
+  "name": "trool_farming",
+  "version": "2.0",
+  "description": "Ruta de farming de trigo en la Feria Trool — campos principales al norte de Astrub",
+  "mode": "resource",
+  "profession": "Campesino",
+  "target_resources": ["Trigo", "Cebada"],
+
+  "maps": [
+    {
+      "map_id": 673,
+      "coords": "5,-17",
+      "label": "Feria Trool — campo norte",
+      "move": {
+        "right": {"ratio": [0.98, 0.47], "map_id": 674},
+        "left":  {"ratio": [0.02, 0.47], "map_id": 672},
+        "down":  {"ratio": [0.50, 0.97], "map_id": 701}
+      }
+    },
+    {
+      "map_id": 674,
+      "coords": "6,-17",
+      "label": "Feria Trool — campo norte-este",
+      "move": {
+        "left":  {"ratio": [0.02, 0.47], "map_id": 673},
+        "down":  {"ratio": [0.50, 0.97], "map_id": 702},
+        "right": {"ratio": [0.98, 0.47], "map_id": 675}
+      }
+    },
+    {
+      "map_id": 675,
+      "coords": "7,-17",
+      "label": "Feria Trool — campo este",
+      "move": {
+        "left":  {"ratio": [0.02, 0.47], "map_id": 674},
+        "down":  {"ratio": [0.50, 0.97], "map_id": 703}
+      }
+    },
+    {
+      "map_id": 701,
+      "coords": "5,-16",
+      "label": "Feria Trool — campo sur",
+      "move": {
+        "up":    {"ratio": [0.50, 0.02], "map_id": 673},
+        "right": {"ratio": [0.98, 0.47], "map_id": 702},
+        "down":  {"ratio": [0.50, 0.97], "map_id": 720}
+      }
+    },
+    {
+      "map_id": 702,
+      "coords": "6,-16",
+      "label": "Feria Trool — campo sur-este",
+      "move": {
+        "up":    {"ratio": [0.50, 0.02], "map_id": 674},
+        "left":  {"ratio": [0.02, 0.47], "map_id": 701},
+        "right": {"ratio": [0.98, 0.47], "map_id": 703}
+      }
+    },
+    {
+      "map_id": 703,
+      "coords": "7,-16",
+      "label": "Feria Trool — campo sur-este (2)",
+      "move": {
+        "up":    {"ratio": [0.50, 0.02], "map_id": 675},
+        "left":  {"ratio": [0.02, 0.47], "map_id": 702}
+      }
+    }
+  ],
+
+  "route_order": [673, 674, 675, 703, 702, 701],
+
+  "bank": {
+    "map_id": 200,
+    "coords": "0,-1",
+    "label": "Banco de Astrub",
+    "npc_cell_id": 150,
+    "npc_screen_ratio": [0.42, 0.55],
+    "dialog_options": ["Hablar", "Depositar objetos"],
+    "return_map_id": 673,
+    "return_teleport": false
+  },
+
+  "phenix": {
+    "map_id": 190,
+    "coords": "-1,-1",
+    "label": "Fénix de Astrub",
+    "cell_id": 220,
+    "screen_ratio": [0.38, 0.60]
+  },
+
+  "teleport": {
+    "enabled": false,
+    "spell_id": null,
+    "target_map_id": 673
+  },
+
+  "meta": {
+    "author": "Profus v2",
+    "created": "2026-04-09",
+    "estimated_maps": 6,
+    "loop": true,
+    "notes": "Ruta circular de 6 mapas. Cosechar Trigo y Cebada. Banco en Astrub cuando pods > 88%."
+  }
+}

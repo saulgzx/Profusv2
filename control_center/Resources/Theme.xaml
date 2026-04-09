@@ -1,0 +1,212 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:conv="clr-namespace:ControlCenter.Converters">
+
+    <!-- ── Converters ──────────────────────────────────────────────────── -->
+    <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    <conv:LevelToColorConverter     x:Key="LevelToColor" />
+    <conv:BoolToColorConverter      x:Key="BoolToColor" />
+    <conv:BoolToTextConverter       x:Key="BoolToText" />
+    <conv:NullToBoolConverter       x:Key="NullToBool" />
+
+    <!-- ── Paleta oscura ───────────────────────────────────────────────── -->
+    <Color x:Key="BgDeepColor">#FF0E0E12</Color>
+    <Color x:Key="BgPanelColor">#FF16161C</Color>
+    <Color x:Key="BgCardColor">#FF1E1E28</Color>
+    <Color x:Key="BgHoverColor">#FF282836</Color>
+    <Color x:Key="AccentColor">#FF44AAFF</Color>
+    <Color x:Key="AccentDimColor">#FF2277CC</Color>
+    <Color x:Key="TextPrimaryColor">#FFE8E8EE</Color>
+    <Color x:Key="TextSecondaryColor">#FF888899</Color>
+    <Color x:Key="TextDimColor">#FF555566</Color>
+    <Color x:Key="DangerColor">#FFFF4444</Color>
+    <Color x:Key="SuccessColor">#FF44FF88</Color>
+    <Color x:Key="WarningColor">#FFFFCC44</Color>
+    <Color x:Key="BorderColor">#FF2E2E3A</Color>
+
+    <SolidColorBrush x:Key="BgDeepBrush"      Color="{StaticResource BgDeepColor}" />
+    <SolidColorBrush x:Key="BgPanelBrush"     Color="{StaticResource BgPanelColor}" />
+    <SolidColorBrush x:Key="BgCardBrush"      Color="{StaticResource BgCardColor}" />
+    <SolidColorBrush x:Key="BgHoverBrush"     Color="{StaticResource BgHoverColor}" />
+    <SolidColorBrush x:Key="AccentBrush"      Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentDimBrush"   Color="{StaticResource AccentDimColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecBrush"     Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextDimBrush"     Color="{StaticResource TextDimColor}" />
+    <SolidColorBrush x:Key="DangerBrush"      Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="SuccessBrush"     Color="{StaticResource SuccessColor}" />
+    <SolidColorBrush x:Key="WarningBrush"     Color="{StaticResource WarningColor}" />
+    <SolidColorBrush x:Key="BorderBrush"      Color="{StaticResource BorderColor}" />
+
+    <!-- ── Tipografía ──────────────────────────────────────────────────── -->
+    <FontFamily x:Key="MonoFont">Consolas, Courier New</FontFamily>
+    <FontFamily x:Key="UIFont">Segoe UI, Arial</FontFamily>
+
+    <!-- ── Window base ────────────────────────────────────────────────── -->
+    <Style x:Key="ProfusWindow" TargetType="Window">
+        <Setter Property="Background"  Value="{StaticResource BgDeepBrush}" />
+        <Setter Property="Foreground"  Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="FontFamily"  Value="{StaticResource UIFont}" />
+        <Setter Property="FontSize"    Value="13" />
+    </Style>
+
+    <!-- ── Card / Panel ───────────────────────────────────────────────── -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background"       Value="{StaticResource BgCardBrush}" />
+        <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness"  Value="1" />
+        <Setter Property="CornerRadius"     Value="6" />
+        <Setter Property="Padding"          Value="12" />
+    </Style>
+
+    <!-- ── Etiqueta secundaria ────────────────────────────────────────── -->
+    <Style x:Key="LabelSec" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource TextSecBrush}" />
+        <Setter Property="FontSize"   Value="11" />
+    </Style>
+
+    <!-- ── Valor grande ───────────────────────────────────────────────── -->
+    <Style x:Key="BigValue" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="FontSize"   Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- ── Botón base ────────────────────────────────────────────────── -->
+    <Style x:Key="BtnBase" TargetType="Button">
+        <Setter Property="Foreground"         Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="Background"         Value="{StaticResource BgCardBrush}" />
+        <Setter Property="BorderBrush"        Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness"    Value="1" />
+        <Setter Property="Padding"            Value="10,5" />
+        <Setter Property="Cursor"             Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentDimBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── Botón de acción principal (azul) ──────────────────────────── -->
+    <Style x:Key="BtnAccent" TargetType="Button" BasedOn="{StaticResource BtnBase}">
+        <Setter Property="Background"  Value="{StaticResource AccentDimBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground"  Value="White" />
+    </Style>
+
+    <!-- ── Botón peligroso (rojo) ────────────────────────────────────── -->
+    <Style x:Key="BtnDanger" TargetType="Button" BasedOn="{StaticResource BtnBase}">
+        <Setter Property="Background"  Value="#AA331111" />
+        <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+        <Setter Property="Foreground"  Value="{StaticResource DangerBrush}" />
+    </Style>
+
+    <!-- ── TabControl oscuro ─────────────────────────────────────────── -->
+    <Style TargetType="TabControl">
+        <Setter Property="Background"       Value="{StaticResource BgPanelBrush}" />
+        <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}" />
+        <Setter Property="Foreground"       Value="{StaticResource TextPrimaryBrush}" />
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground"    Value="{StaticResource TextSecBrush}" />
+        <Setter Property="Background"    Value="Transparent" />
+        <Setter Property="BorderBrush"   Value="Transparent" />
+        <Setter Property="Padding"       Value="14,8" />
+        <Setter Property="Cursor"        Value="Hand" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ── TextBox oscuro ────────────────────────────────────────────── -->
+    <Style TargetType="TextBox">
+        <Setter Property="Background"       Value="{StaticResource BgDeepBrush}" />
+        <Setter Property="Foreground"       Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness"  Value="1" />
+        <Setter Property="Padding"          Value="6,4" />
+        <Setter Property="CaretBrush"       Value="{StaticResource AccentBrush}" />
+        <Setter Property="SelectionBrush"   Value="{StaticResource AccentDimBrush}" />
+    </Style>
+
+    <!-- ── ComboBox oscuro ───────────────────────────────────────────── -->
+    <Style TargetType="ComboBox">
+        <Setter Property="Background"  Value="{StaticResource BgDeepBrush}" />
+        <Setter Property="Foreground"  Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="Padding"     Value="6,4" />
+    </Style>
+
+    <!-- ── CheckBox oscuro ───────────────────────────────────────────── -->
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+    </Style>
+
+    <!-- ── ScrollBar oscura ──────────────────────────────────────────── -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="{StaticResource BgPanelBrush}" />
+    </Style>
+
+    <!-- ── Separador ─────────────────────────────────────────────────── -->
+    <Style TargetType="Separator">
+        <Setter Property="Background" Value="{StaticResource BorderBrush}" />
+        <Setter Property="Margin"     Value="0,6" />
+    </Style>
+
+    <!-- ── ProgressBar ───────────────────────────────────────────────── -->
+    <Style TargetType="ProgressBar">
+        <Setter Property="Background"  Value="{StaticResource BgDeepBrush}" />
+        <Setter Property="Foreground"  Value="{StaticResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="Height"      Value="8" />
+    </Style>
+
+    <!-- ── ListBox oscuro ────────────────────────────────────────────── -->
+    <Style TargetType="ListBox">
+        <Setter Property="Background"  Value="{StaticResource BgDeepBrush}" />
+        <Setter Property="Foreground"  Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    </Style>
+
+    <Style TargetType="ListBoxItem">
+        <Setter Property="Foreground"  Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="Background"  Value="Transparent" />
+        <Setter Property="Padding"     Value="6,3" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource AccentDimBrush}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource BgHoverBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

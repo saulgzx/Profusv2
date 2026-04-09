@@ -1,0 +1,46 @@
+# config/farming.yaml — Configuración específica de farming de recursos
+#
+# Este archivo complementa bot.yaml para perfiles de cosecha de recursos.
+# Soporta múltiples profesiones y filtros por mapa.
+
+farming:
+  # Profesión activa. Debe coincidir con el personaje en juego.
+  # Valores: "Campesino" | "Leñador" | "Minero" | "Alquimista" | "Pescador"
+  profession: "Campesino"
+
+  # Lista de recursos a cosechar (por nombre de recurso en español del juego)
+  # Vacío = cosechar todos los recursos de la profesión activa
+  target_resources:
+    - "Trigo"
+    - "Cebada"
+    - "Avena"
+
+  # Si true, recoge también recursos secundarios que aparezcan de paso
+  harvest_secondary: false
+
+  # Tiempo mínimo de espera después de cosechar antes de moverse (s)
+  post_harvest_delay_s: 0.8
+
+  # Tiempo máximo esperando animación de cosecha antes de rendirse (s)
+  harvest_timeout_s: 12.0
+
+  # Número de confirmaciones visuales de "Listo" antes de marcar recurso como cosechado
+  harvest_done_confirms: 4
+
+# ── Configuración de leveling (modo leveling) ─────────────────────────────────
+leveling:
+  # Profesión de combate activa para leveling
+  combat_profile: "Sadida"
+
+  # IDs de zonas de leveling permitidas (map_ids)
+  # Vacío = cualquier mapa de la ruta
+  allowed_map_ids: []
+
+  # Si true, ataca al mob más débil (min total_level). Si false, al más cercano.
+  prefer_weakest: true
+
+  # Si true, espera a que mobs aparezcan antes de moverse (farming pasivo)
+  passive_wait: false
+
+  # Tiempo máximo esperando mobs en un mapa antes de moverse (s)
+  mob_wait_timeout_s: 15.0

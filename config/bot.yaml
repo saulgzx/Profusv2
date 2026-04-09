@@ -1,0 +1,138 @@
+# config/bot.yaml — Configuración principal de Profus v2
+# Todos los valores son sobreescribibles en caliente (hot-reload vía watchdog).
+
+bot:
+  # Perfil de combate activo. Debe existir en profus/combat/__init__.py PROFILES dict.
+  profile: "Sadida"
+
+  # true → usa FakeSnifferAdapter + FakeVisionAdapter, no pyautogui real
+  test_mode: false
+
+  # Habilita logs detallados de paquetes TCP crudos
+  debug_mode: false
+
+  # Intervalo de polling de visión en milisegundos
+  vision_poll_ms: 200
+
+  # Umbral de confianza para template matching de UI (0.0–1.0)
+  ui_threshold: 0.82
+
+  # Modo de bot: "farming" | "leveling" | "banking_only"
+  mode: "farming"
+
+# ── Delays en segundos ────────────────────────────────────────────────────────
+delays:
+  # Pausa base después de un click de combate
+  after_click_ms: 180
+
+  # Pausa base después de lanzar un hechizo
+  after_spell_ms: 220
+
+  # Pausa entre hechizos consecutivos del mismo turno
+  between_spells_ms: 120
+
+  # Pausa después de pulsar "Espacio" (fin de turno)
+  after_space_ms: 350
+
+  # Pausa después de navegar (cambio de mapa)
+  after_map_change_ms: 1800
+
+  # Pausa después de abrir/cerrar un menú
+  after_menu_ms: 400
+
+  # Pausa después de interactuar con NPC
+  after_npc_ms: 700
+
+  # Pausa extra al esperar cosecha (polling de animación)
+  harvest_poll_ms: 600
+
+  # Pausa al picar recurso (tiempo de animación de segar)
+  segar_wait_ms: 3000
+
+  # Jitter máximo aplicado a cada delay (±jitter_pct %)
+  jitter_pct: 12
+
+# ── Umbrales de decisión ─────────────────────────────────────────────────────
+thresholds:
+  # HP por debajo del cual SafetyCoordinator intenta huir del combate (%)
+  hp_flee_pct: 18.0
+
+  # Pods por encima del cual BankingCoordinator dispara el banco (%)
+  pods_trigger_pct: 88.0
+
+  # Número de escaneos vacíos consecutivos antes de cambiar de mapa (farming)
+  empty_scans_before_move: 3
+
+  # Timeout de navegación en segundos (stuck detection)
+  nav_timeout_s: 28.0
+
+  # Timeout de combate en segundos (force-space si supera)
+  combat_timeout_s: 42.0
+
+  # Número máximo de intentos de recuperación por atasco antes de entrar en ERROR
+  max_stuck_attempts: 4
+
+  # Turns consecutivos sin acción en combate antes de forzar espacio
+  idle_combat_turns: 2
+
+# ── Configuración de juego ────────────────────────────────────────────────────
+game:
+  # Resolución esperada de la ventana del juego (píxeles)
+  window_width: 1024
+  window_height: 768
+
+  # Offset de la ventana del cliente Dofus respecto a la pantalla principal
+  # Ajustar si el cliente no está en la esquina superior izquierda
+  window_x: 0
+  window_y: 0
+
+  # Recorte del área de juego (excluye barras de chat, inventario, etc.)
+  # formato: [left, top, right, bottom] en píxeles absolutos
+  game_crop: [0, 0, 1024, 600]
+
+  # Nombre de la ventana del cliente (para win32 FindWindow)
+  window_title: "Dofus"
+
+  # Puerto TCP del servidor de juego (Dofus Retro 1.29)
+  game_port: 443
+
+# ── Configuración de farming ─────────────────────────────────────────────────
+farming:
+  # "resource" | "leveling"
+  mode: "resource"
+
+  # ID de la ruta activa (nombre del archivo en routes/ sin .json)
+  active_route: "trool_farming"
+
+  # Cooldown de reaparición de recursos en segundos (default usado si no hay config por mapa)
+  resource_cooldown_s: 55.0
+
+  # Si true, intenta unirse a peleas en vez de evitarlas (modo leveling)
+  join_fights: false
+
+  # Número mínimo de monstruos para atacar (modo leveling)
+  min_monsters: 1
+
+  # Número máximo de monstruos para atacar (modo leveling)
+  max_monsters: 4
+
+  # IDs de template de monstruos a no atacar nunca (blacklist)
+  blacklist_template_ids: []
+
+# ── Seguridad y anti-detección ───────────────────────────────────────────────
+safety:
+  # Máximo de acciones pyautogui por segundo (rate limiter del ActionExecutor)
+  max_actions_per_second: 4
+
+  # Pausa aleatoria adicional periódica (simula distracción humana), en segundos
+  # 0 = deshabilitado
+  afk_break_interval_s: 0
+
+  # Duración de la pausa AFK en segundos
+  afk_break_duration_s: 0
+
+  # Si true, mueve el ratón de forma curvada (Bézier) en vez de lineal
+  bezier_mouse: true
+
+  # Velocidad de movimiento del ratón (píxeles/seg aproximado, 0 = instantáneo)
+  mouse_speed: 800

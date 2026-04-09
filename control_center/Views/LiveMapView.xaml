@@ -1,0 +1,169 @@
+<UserControl x:Class="ControlCenter.Views.LiveMapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{StaticResource BgDeepBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="42" />   <!-- Toolbar -->
+            <RowDefinition Height="*" />    <!-- Canvas + panel lateral -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Toolbar ──────────────────────────────────────────────────── -->
+        <Border Grid.Row="0" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center" Spacing="8">
+
+                <!-- Estado calibración -->
+                <TextBlock Text="{Binding CalibrationStatus}"
+                           Foreground="{Binding CalibrationColor}"
+                           VerticalAlignment="Center" FontSize="12" />
+
+                <Separator Style="{StaticResource Separator}" Width="1" Height="20" />
+
+                <!-- Toggle opciones de visualización -->
+                <CheckBox Content="Grid" IsChecked="{Binding GridVisible}" />
+                <CheckBox Content="Luchadores" IsChecked="{Binding FightersVisible}" />
+                <CheckBox Content="Recursos" IsChecked="{Binding ResourcesVisible}" />
+
+                <Separator Style="{StaticResource Separator}" Width="1" Height="20" />
+
+                <!-- Zoom -->
+                <Button Content="🔍+" Style="{StaticResource BtnBase}"
+                        Command="{Binding ZoomInCommand}" Padding="8,4" />
+                <TextBlock Text="{Binding ZoomLevel, StringFormat={}{0:P0}}"
+                           VerticalAlignment="Center" FontSize="11"
+                           Foreground="{StaticResource TextSecBrush}" />
+                <Button Content="🔍-" Style="{StaticResource BtnBase}"
+                        Command="{Binding ZoomOutCommand}" Padding="8,4" />
+                <Button Content="1:1" Style="{StaticResource BtnBase}"
+                        Command="{Binding ResetZoomCommand}" Padding="8,4" />
+
+                <Separator Style="{StaticResource Separator}" Width="1" Height="20" />
+
+                <!-- Mapa -->
+                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextSecBrush}" FontSize="11">
+                    <Run Text="Mapa" />
+                    <Run Text="{Binding MapLabel}" Foreground="{StaticResource TextPrimaryBrush}" />
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Contenido: Canvas + panel ────────────────────────────────── -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="200" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Canvas del mapa isométrico -->
+            <Border Grid.Column="0" Margin="8"
+                    Background="#FF0A0A0E"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    ClipToBounds="True">
+                <Canvas x:Name="MapCanvas" SizeChanged="MapCanvas_SizeChanged">
+
+                    <!-- Luchadores -->
+                    <ItemsControl ItemsSource="{Binding Fighters}"
+                                  Visibility="{Binding FightersVisible, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Ellipse Width="14" Height="14"
+                                             Canvas.Left="{Binding DotLeft}"
+                                             Canvas.Top="{Binding DotTop}">
+                                        <Ellipse.Fill>
+                                            <SolidColorBrush Color="{Binding Color, FallbackValue='#888888'}" />
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding Label}" FontSize="8"
+                                               Foreground="White" FontWeight="Bold"
+                                               Canvas.Left="{Binding DotLeft}"
+                                               Canvas.Top="{Binding DotTop}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Recursos -->
+                    <ItemsControl ItemsSource="{Binding Resources}"
+                                  Visibility="{Binding ResourcesVisible, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Rectangle Width="10" Height="10"
+                                           Canvas.Left="{Binding DotLeft}"
+                                           Canvas.Top="{Binding DotTop}">
+                                    <Rectangle.Fill>
+                                        <SolidColorBrush Color="{Binding Color, FallbackValue='#44FF88'}" />
+                                    </Rectangle.Fill>
+                                </Rectangle>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </Canvas>
+            </Border>
+
+            <!-- Panel lateral de entidades -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,8,8,8">
+                <StackPanel>
+                    <TextBlock Text="ENTIDADES" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="Luchadores" Style="{StaticResource LabelSec}" Margin="0,0,0,4" />
+                    <ListBox ItemsSource="{Binding Fighters}" MaxHeight="180">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                        <Ellipse.Fill>
+                                            <SolidColorBrush Color="{Binding Color, FallbackValue='#888888'}" />
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <TextBlock FontSize="11">
+                                        <Run Text="{Binding Label}" />
+                                        <Run Text=" celda " Foreground="{StaticResource TextDimBrush}" />
+                                        <Run Text="{Binding CellId}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Separator />
+
+                    <TextBlock Text="Recursos" Style="{StaticResource LabelSec}" Margin="0,0,0,4" />
+                    <ListBox ItemsSource="{Binding Resources}" MaxHeight="160">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Rectangle Width="8" Height="8" VerticalAlignment="Center">
+                                        <Rectangle.Fill>
+                                            <SolidColorBrush Color="{Binding Color, FallbackValue='#44FF88'}" />
+                                        </Rectangle.Fill>
+                                    </Rectangle>
+                                    <TextBlock FontSize="11">
+                                        <Run Text="{Binding ResourceName}" />
+                                        <Run Text=" ·c" Foreground="{StaticResource TextDimBrush}" />
+                                        <Run Text="{Binding CellId}" Foreground="{StaticResource TextDimBrush}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Separator />
+
+                    <Button Content="Guardar calibración" Style="{StaticResource BtnBase}"
+                            Command="{Binding SaveCalibrationCommand}"
+                            Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

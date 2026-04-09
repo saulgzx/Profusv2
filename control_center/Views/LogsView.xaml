@@ -1,0 +1,102 @@
+<UserControl x:Class="ControlCenter.Views.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ControlCenter.Views">
+    <Grid Background="{StaticResource BgDeepBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- Filtros -->
+            <RowDefinition Height="*" />     <!-- Lista de logs -->
+            <RowDefinition Height="40" />    <!-- Botones inferiores -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Filtros ──────────────────────────────────────────────────── -->
+        <Border Grid.Row="0" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="200" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Niveles -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                    <CheckBox Content="DEBUG"   IsChecked="{Binding ShowDebug}"
+                              Foreground="{StaticResource TextDimBrush}" />
+                    <CheckBox Content="INFO"    IsChecked="{Binding ShowInfo}" />
+                    <CheckBox Content="WARN"    IsChecked="{Binding ShowWarning}"
+                              Foreground="{StaticResource WarningBrush}" />
+                    <CheckBox Content="ERROR"   IsChecked="{Binding ShowError}"
+                              Foreground="{StaticResource DangerBrush}" />
+                </StackPanel>
+
+                <!-- Tag -->
+                <ComboBox Grid.Column="2"
+                          ItemsSource="{Binding AvailableTags}"
+                          SelectedItem="{Binding SelectedTag}" />
+
+                <!-- Búsqueda -->
+                <TextBox Grid.Column="4"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="Buscar en logs…">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value="">
+                                    <Setter Property="Background" Value="{StaticResource BgDeepBrush}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <!-- Auto-scroll -->
+                <CheckBox Grid.Column="6" Content="Auto-scroll" IsChecked="{Binding AutoScroll}" />
+            </Grid>
+        </Border>
+
+        <!-- ── Lista de logs ─────────────────────────────────────────────── -->
+        <ListBox Grid.Row="1"
+                 x:Name="LogList"
+                 ItemsSource="{Binding FilteredLines}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11"
+                               TextWrapping="Wrap">
+                        <Run Text="{Binding FormattedTime}"
+                             Foreground="{StaticResource TextDimBrush}" />
+                        <Run Text=" " />
+                        <Run Text="{Binding Level}"
+                             Foreground="{Binding ParsedLevel, Converter={StaticResource LevelToColor}}" />
+                        <Run Text=" [" Foreground="{StaticResource TextDimBrush}" />
+                        <Run Text="{Binding Tag}" Foreground="{StaticResource AccentBrush}" />
+                        <Run Text="] " Foreground="{StaticResource TextDimBrush}" />
+                        <Run Text="{Binding Message}" Foreground="{StaticResource TextPrimaryBrush}" />
+                    </TextBlock>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- ── Barra inferior ─────────────────────────────────────────────── -->
+        <Border Grid.Row="2" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,0">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Content="Limpiar" Style="{StaticResource BtnBase}"
+                        Command="{Binding ClearLogsCommand}" />
+                <Button Content="Exportar .txt" Style="{StaticResource BtnBase}"
+                        Command="{Binding ExportLogsCommand}" />
+                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextDimBrush}" FontSize="11">
+                    <Run Text="{Binding FilteredLines.Count}" />
+                    <Run Text=" líneas" />
+                </TextBlock>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

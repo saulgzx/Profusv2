@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+*.pyc
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+logs/
+
+# Config sensible (no subir tokens ni calibraciones personales)
+config/calibration_local.yaml
+
+# C# / .NET
+control_center/bin/
+control_center/obj/
+control_center/*.user
+control_center/.vs/
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.sln.docstates
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Scapy / capturas
+*.pcap
+*.pcapng
+
+# AppData settings (local, no al repo)
+*.local.json

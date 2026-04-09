@@ -1,0 +1,130 @@
+<UserControl x:Class="ControlCenter.Views.RoutesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{StaticResource BgDeepBrush}" Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="16" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ── Toolbar ──────────────────────────────────────────────────── -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+            <Button Content="📂 Cargar"  Style="{StaticResource BtnBase}"
+                    Command="{Binding LoadRouteCommand}" />
+            <Button Content="💾 Guardar" Style="{StaticResource BtnBase}"
+                    Command="{Binding SaveRouteCommand}"
+                    IsEnabled="{Binding ActiveRoute, Converter={StaticResource NullToBool}}" />
+            <Button Content="▶ Activar"  Style="{StaticResource BtnAccent}"
+                    Command="{Binding ActivateRouteCommand}"
+                    IsEnabled="{Binding ActiveRoute, Converter={StaticResource NullToBool}}" />
+
+            <Separator Width="1" Height="20" Margin="4,0" />
+
+            <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextSecBrush}">
+                <Run Text="Ruta: " />
+                <Run Text="{Binding ActiveRouteName}" Foreground="{StaticResource AccentBrush}"
+                     FontWeight="SemiBold" />
+            </TextBlock>
+        </StackPanel>
+
+        <!-- ── Contenido ─────────────────────────────────────────────────── -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Tabla de nodos -->
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="NODOS DE RUTA"
+                               Style="{StaticResource LabelSec}" Margin="0,0,0,8" />
+
+                    <DataGrid Grid.Row="1"
+                              ItemsSource="{Binding Nodes}"
+                              SelectedItem="{Binding SelectedNode}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              Background="{StaticResource BgDeepBrush}"
+                              Foreground="{StaticResource TextPrimaryBrush}"
+                              BorderBrush="{StaticResource BorderBrush}"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="{StaticResource BorderBrush}"
+                              RowBackground="Transparent"
+                              AlternatingRowBackground="#FF181820"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background"  Value="{StaticResource BgPanelBrush}" />
+                                <Setter Property="Foreground"  Value="{StaticResource TextSecBrush}" />
+                                <Setter Property="Padding"     Value="8,4" />
+                                <Setter Property="FontSize"    Value="11" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                <Setter Property="BorderBrush" Value="Transparent" />
+                                <Setter Property="Padding" Value="8,3" />
+                            </Style>
+                        </DataGrid.CellStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Map ID" Binding="{Binding MapId}" Width="80" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Coords" Binding="{Binding Coords}" Width="80" />
+                            <DataGridTextColumn Header="Label"  Binding="{Binding Label}"  Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+                        <Button Content="↑" Style="{StaticResource BtnBase}" Padding="10,4"
+                                Command="{Binding MoveNodeUpCommand}" />
+                        <Button Content="↓" Style="{StaticResource BtnBase}" Padding="10,4"
+                                Command="{Binding MoveNodeDownCommand}" />
+                        <Button Content="🗑 Eliminar" Style="{StaticResource BtnDanger}"
+                                Command="{Binding DeleteNodeCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Panel de info de la ruta -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="INFO DE RUTA" Style="{StaticResource LabelSec}" />
+                    <Separator />
+
+                    <TextBlock Style="{StaticResource LabelSec}" Text="Nombre" />
+                    <TextBlock Text="{Binding ActiveRoute.Name, FallbackValue='—'}"
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+
+                    <TextBlock Style="{StaticResource LabelSec}" Text="Modo" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding ActiveRoute.Mode, FallbackValue='—'}"
+                               Foreground="{StaticResource AccentBrush}" />
+
+                    <TextBlock Style="{StaticResource LabelSec}" Text="Banco" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding ActiveRoute.Bank.Label, FallbackValue='—'}"
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+
+                    <TextBlock Style="{StaticResource LabelSec}" Text="Mapas" Margin="0,4,0,0" />
+                    <TextBlock Foreground="{StaticResource TextPrimaryBrush}">
+                        <Run Text="{Binding Nodes.Count}" />
+                        <Run Text=" nodos" />
+                    </TextBlock>
+
+                    <TextBlock Style="{StaticResource LabelSec}" Text="Notas" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding ActiveRoute.Meta.Notes, FallbackValue='—'}"
+                               Foreground="{StaticResource TextSecBrush}" TextWrapping="Wrap"
+                               FontSize="11" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

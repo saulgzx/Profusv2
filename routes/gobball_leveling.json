@@ -1,0 +1,89 @@
+{
+  "name": "gobball_leveling",
+  "version": "2.0",
+  "description": "Ruta de leveling en el campo de Gobales al sur de Astrub — ideal para niveles 1-20",
+  "mode": "leveling",
+  "profession": "Sadida",
+
+  "maps": [
+    {
+      "map_id": 2000,
+      "coords": "1,0",
+      "label": "Campo de Gobales — zona norte",
+      "move": {
+        "right": {"ratio": [0.98, 0.47], "map_id": 2001},
+        "down":  {"ratio": [0.50, 0.97], "map_id": 2010}
+      }
+    },
+    {
+      "map_id": 2001,
+      "coords": "2,0",
+      "label": "Campo de Gobales — zona norte-este",
+      "move": {
+        "left":  {"ratio": [0.02, 0.47], "map_id": 2000},
+        "down":  {"ratio": [0.50, 0.97], "map_id": 2011}
+      }
+    },
+    {
+      "map_id": 2010,
+      "coords": "1,1",
+      "label": "Campo de Gobales — zona sur",
+      "move": {
+        "up":    {"ratio": [0.50, 0.02], "map_id": 2000},
+        "right": {"ratio": [0.98, 0.47], "map_id": 2011}
+      }
+    },
+    {
+      "map_id": 2011,
+      "coords": "2,1",
+      "label": "Campo de Gobales — zona sur-este",
+      "move": {
+        "up":    {"ratio": [0.50, 0.02], "map_id": 2001},
+        "left":  {"ratio": [0.02, 0.47], "map_id": 2010}
+      }
+    }
+  ],
+
+  "route_order": [2000, 2001, 2011, 2010],
+
+  "mob_filter": {
+    "min_monsters": 1,
+    "max_monsters": 3,
+    "blacklist_template_ids": [],
+    "whitelist_template_ids": [56, 57, 58],
+    "prefer_weakest": true
+  },
+
+  "bank": {
+    "map_id": 200,
+    "coords": "0,-1",
+    "label": "Banco de Astrub",
+    "npc_cell_id": 150,
+    "npc_screen_ratio": [0.42, 0.55],
+    "dialog_options": ["Hablar", "Depositar objetos"],
+    "return_map_id": 2000,
+    "return_teleport": false
+  },
+
+  "phenix": {
+    "map_id": 190,
+    "coords": "-1,-1",
+    "label": "Fénix de Astrub",
+    "cell_id": 220,
+    "screen_ratio": [0.38, 0.60]
+  },
+
+  "teleport": {
+    "enabled": false,
+    "spell_id": null,
+    "target_map_id": 2000
+  },
+
+  "meta": {
+    "author": "Profus v2",
+    "created": "2026-04-09",
+    "estimated_maps": 4,
+    "loop": true,
+    "notes": "Ruta de 4 mapas para Gobales (template 56-58). Ideal niveles 1-20. Pods no relevante en leveling."
+  }
+}

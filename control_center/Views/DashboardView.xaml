@@ -1,0 +1,192 @@
+<UserControl x:Class="ControlCenter.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource BgDeepBrush}">
+        <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- ── Fila 1: Personaje + Mapa ─────────────────────────────────── -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="280" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Card: Personaje -->
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="PERSONAJE" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
+
+                        <!-- HP -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="HP" Style="{StaticResource LabelSec}" VerticalAlignment="Center" />
+                            <ProgressBar Grid.Column="1" Value="{Binding HpPct}" Maximum="100"
+                                         Foreground="#FF44CC66" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Margin="8,0,0,0" FontSize="11"
+                                       Foreground="{StaticResource TextSecBrush}">
+                                <Run Text="{Binding Hp}" /><Run Text=" / " /><Run Text="{Binding HpMax}" />
+                            </TextBlock>
+                        </Grid>
+
+                        <!-- Pods -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Pods" Style="{StaticResource LabelSec}" VerticalAlignment="Center" />
+                            <ProgressBar Grid.Column="1" Value="{Binding PodsPct}" Maximum="100"
+                                         Foreground="#FFCC8844" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Margin="8,0,0,0" FontSize="11"
+                                       Foreground="{StaticResource TextSecBrush}">
+                                <Run Text="{Binding PodsPct, StringFormat={}{0:F0}}" /><Run Text="%" />
+                            </TextBlock>
+                        </Grid>
+
+                        <!-- PA / PM -->
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <StackPanel>
+                                <TextBlock Text="PA" Style="{StaticResource LabelSec}" />
+                                <TextBlock Text="{Binding Pa}" Style="{StaticResource BigValue}"
+                                           Foreground="{StaticResource AccentBrush}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="PM" Style="{StaticResource LabelSec}" />
+                                <TextBlock Text="{Binding Pm}" Style="{StaticResource BigValue}"
+                                           Foreground="#FF44FF88" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card: Mapa + Estado -->
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Mapa -->
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="MAPA ACTUAL" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
+                            <TextBlock Text="{Binding MapCoords}" FontSize="28" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="{Binding MapId, StringFormat='ID: {0}'}"
+                                       Style="{StaticResource LabelSec}" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Estado bot -->
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="ESTADO" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                                <Ellipse Width="10" Height="10" VerticalAlignment="Center">
+                                    <Ellipse.Fill>
+                                        <SolidColorBrush Color="{Binding StateColor, FallbackValue='#888888'}" />
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <TextBlock Text="{Binding BotState}" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding BotMode}" Style="{StaticResource LabelSec}" Margin="0,4,0,0" />
+
+                            <Border Margin="0,12,0,0" Background="#AA331111" CornerRadius="4" Padding="8,4"
+                                    Visibility="{Binding Paused, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="⏸ PAUSADO" Foreground="{StaticResource WarningBrush}"
+                                           FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ── Fila 2: Estadísticas de sesión ───────────────────────────── -->
+            <Border Grid.Row="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="SESIÓN" Style="{StaticResource LabelSec}"
+                               Grid.ColumnSpan="5" Margin="0,0,0,10" />
+
+                    <!-- Peleas -->
+                    <StackPanel Grid.Column="0" Margin="0,14,0,0">
+                        <TextBlock Text="Peleas" Style="{StaticResource LabelSec}" />
+                        <TextBlock Text="{Binding FightsTotal}" Style="{StaticResource BigValue}" />
+                        <TextBlock Foreground="{StaticResource TextSecBrush}" FontSize="11">
+                            <Run Text="{Binding FightsPerHour}" /><Run Text="/hora" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Recursos -->
+                    <StackPanel Grid.Column="1" Margin="0,14,0,0">
+                        <TextBlock Text="Recursos" Style="{StaticResource LabelSec}" />
+                        <TextBlock Text="{Binding GatherTotal}" Style="{StaticResource BigValue}" />
+                        <TextBlock Foreground="{StaticResource TextSecBrush}" FontSize="11">
+                            <Run Text="{Binding GatherPerHour}" /><Run Text="/hora" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Kamas -->
+                    <StackPanel Grid.Column="2" Margin="0,14,0,0">
+                        <TextBlock Text="Kamas delta" Style="{StaticResource LabelSec}" />
+                        <TextBlock Text="{Binding KamasDelta}" Style="{StaticResource BigValue}"
+                                   Foreground="#FFFFCC44" />
+                    </StackPanel>
+
+                    <!-- XP -->
+                    <StackPanel Grid.Column="3" Margin="0,14,0,0">
+                        <TextBlock Text="XP delta" Style="{StaticResource LabelSec}" />
+                        <TextBlock Text="{Binding XpDelta}" Style="{StaticResource BigValue}"
+                                   Foreground="#FF44FF88" />
+                    </StackPanel>
+
+                    <!-- Uptime -->
+                    <StackPanel Grid.Column="4" Margin="0,14,0,0">
+                        <TextBlock Text="Uptime" Style="{StaticResource LabelSec}" />
+                        <TextBlock Text="{Binding Uptime}" Style="{StaticResource BigValue}"
+                                   FontFamily="{StaticResource MonoFont}" FontSize="18" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ── Fila 3: Mini-log reciente (últimas 8 líneas) ──────────────── -->
+            <Border Grid.Row="4" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="LOG RECIENTE" Style="{StaticResource LabelSec}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding RecentLogs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                           Foreground="{StaticResource TextSecBrush}"
+                                           Margin="0,1">
+                                    <Run Text="{Binding FormattedTime}" Foreground="{StaticResource TextDimBrush}" />
+                                    <Run Text=" " />
+                                    <Run Text="{Binding Message}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
