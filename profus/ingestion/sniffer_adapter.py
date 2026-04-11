@@ -121,20 +121,16 @@ class SnifferAdapter:
 
     async def _start_sniffer(self) -> None:
         """
-        Intenta importar y arrancar DofusSniffer de v1.
-        Si no está disponible (modo test / v1 no importable), loguea warning.
+        Importa y arranca DofusSniffer nativo (Scapy).
+        Requiere Npcap instalado y privilegios de administrador en Windows.
         """
         try:
-            import sys
-            import os
-            # Agregar src/ al path para importar v1
-            src_path = os.path.join(os.path.dirname(__file__), "..", "..", "src")
-            if src_path not in sys.path:
-                sys.path.insert(0, src_path)
-            from sniffer import DofusSniffer  # type: ignore
+            from profus.ingestion.dofus_sniffer import DofusSniffer
             self._sniffer = DofusSniffer(
                 port=self._config.port,
                 interface=self._config.interface or None,
+                on_event=self._on_queue_event,
+                debug_mode=self._config.debug_mode,
             )
             # Arrancar en hilo separado (Scapy bloquea)
             self._thread = threading.Thread(
@@ -143,6 +139,7 @@ class SnifferAdapter:
                 name="DofusSniffer",
             )
             self._thread.start()
+            logger.info("SnifferAdapter: hilo DofusSniffer arrancado en puerto %d", self._config.port)
         except ImportError as e:
             self._status.error = f"DofusSniffer no disponible: {e}"
             logger.warning("SnifferAdapter: %s (usar FakeSnifferAdapter en tests)", self._status.error)

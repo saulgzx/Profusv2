@@ -7,12 +7,12 @@ Auth: shared token en header Authorization: Bearer <token>
 Protocol: JSON, una línea por mensaje
 
 Streams disponibles:
-  "snapshots" → RuntimeSnapshot cada snapshot_interval_ms (default: 500ms)
-  "log"       → LogLine en tiempo real
-  "livemap"   → LiveMapSnapshot a 2 FPS
+  "snapshot" → RuntimeSnapshot cada snapshot_interval_ms (default: 500ms)
+  "log"      → LogLine en tiempo real
+  "livemap"  → LiveMapSnapshot a 2 FPS
 
 Backpressure:
-  Dropear "log" primero, luego "livemap", NUNCA "snapshots".
+  Dropear "log" primero, luego "livemap", NUNCA "snapshot".
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import json
 import logging
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Callable
 
 logger = logging.getLogger(__name__)
@@ -45,7 +45,7 @@ SCHEMA_VERSION = 1
 HELLO_MSG = {
     "type": "system.hello",
     "schema_version": SCHEMA_VERSION,
-    "capabilities": ["snapshots", "log", "livemap", "commands"],
+    "capabilities": ["snapshot", "log", "livemap", "commands"],
     "bot_version": BOT_VERSION,
 }
 
@@ -54,7 +54,51 @@ VALID_COMMANDS = {
     "bot.start", "bot.stop", "bot.pause", "bot.resume",
     "bot.reload_config", "bot.change_mode", "nav.set_route",
     "combat.set_profile", "grid.calibrate", "stats.reset",
+    # Comandos del Control Center C# (nombre corto)
+    "pause", "resume", "stop", "start",
+    "set_combat_config", "force_end_turn", "set_route", "set_config",
+    "save_calibration",
 }
+
+
+def _state_to_flat_snap(state, ts: float) -> dict:
+    """
+    Convierte RuntimeState → dict plano que coincide con RuntimeSnapshot.cs del Control Center.
+    """
+    d = state.to_dict()
+    bot = d.get("bot", {})
+    char = d.get("char", {})
+    mp = d.get("map", {})
+    combat = d.get("combat", {})
+    session = d.get("session", {})
+    return {
+        "type": "bot.snapshot",
+        "ts": ts,
+        "bot_state":       bot.get("state", "idle"),
+        "bot_mode":        bot.get("mode", "farming"),
+        "paused":          bot.get("paused", False),
+        "actor_id":        bot.get("actor_id", ""),
+        "hp":              char.get("hp", 0),
+        "hp_max":          char.get("hp_max", 0),
+        "pa":              char.get("pa", 0),
+        "pm":              char.get("pm", 0),
+        "pods_current":    char.get("pods_current", 0),
+        "pods_max":        char.get("pods_max", 0),
+        "map_id":          mp.get("map_id", -1),
+        "map_coords":      mp.get("coords", ""),
+        "in_combat":       combat.get("in_combat", False),
+        "my_turn":         combat.get("is_my_turn", False),
+        "my_cell":         combat.get("my_cell", None),
+        "turn_number":     combat.get("turn_number", 0),
+        "fights_total":    session.get("fights_total", 0),
+        "fights_per_hour": session.get("fights_per_hour", 0.0),
+        "gather_total":    session.get("gather_total", 0),
+        "gather_per_hour": session.get("gather_per_hour", 0.0),
+        "kamas_delta":     session.get("kamas_delta", 0),
+        "xp_delta":        session.get("xp_delta", 0),
+        "session_start":   session.get("session_start", 0.0),
+        "uptime_seconds":  session.get("uptime_seconds", 0.0),
+    }
 
 
 class WebSocketServer:
@@ -66,14 +110,15 @@ class WebSocketServer:
     def __init__(
         self,
         config: IPCConfig,
-        bus,          # EventBus
-        state_getter: Callable,   # () → RuntimeState
+        bus,                    # EventBus
+        state_getter: Callable, # () → RuntimeState
     ) -> None:
         self._config = config
         self._bus = bus
         self._get_state = state_getter
         self._server = None
-        self._clients: set = set()
+        # dict[int, client_dict] — id(client) → client dict completo
+        self._clients: dict[int, dict] = {}
         self._running = False
 
     async def start(self) -> None:
@@ -90,7 +135,6 @@ class WebSocketServer:
             self._config.port,
         )
         logger.info("WebSocketServer: escuchando en ws://%s:%d", self._config.host, self._config.port)
-        # Iniciar loop de snapshots
         asyncio.create_task(self._snapshot_loop())
 
     async def stop(self) -> None:
@@ -119,17 +163,18 @@ class WebSocketServer:
         await self._send(websocket, HELLO_MSG)
 
         # Estado del cliente
-        client = {
+        client: dict = {
             "ws": websocket,
             "streams": set(),
             "snapshot_queue": asyncio.Queue(maxsize=self._config.max_snapshot_queue),
             "log_queue": asyncio.Queue(maxsize=self._config.max_log_queue),
             "livemap_queue": asyncio.Queue(maxsize=self._config.max_livemap_queue),
         }
-        self._clients.add(id(client))
+        cid = id(client)
+        self._clients[cid] = client
+        logger.info("WebSocketServer: cliente conectado (total: %d)", len(self._clients))
 
         try:
-            # 3. Loop: recibir comandos + enviar streams
             receive_task = asyncio.create_task(self._receive_loop(websocket, client))
             send_task = asyncio.create_task(self._send_loop(websocket, client))
             done, pending = await asyncio.wait(
@@ -141,7 +186,8 @@ class WebSocketServer:
         except Exception as e:
             logger.error("WebSocketServer: error en handler: %s", e)
         finally:
-            self._clients.discard(id(client))
+            self._clients.pop(cid, None)
+            logger.info("WebSocketServer: cliente desconectado (total: %d)", len(self._clients))
 
     async def _receive_loop(self, websocket, client: dict) -> None:
         """Loop de recepción de mensajes del cliente."""
@@ -159,6 +205,7 @@ class WebSocketServer:
                     streams = set(msg.get("streams", []))
                     client["streams"] = streams
                     await self._send(websocket, {"type": "subscribed", "streams": list(streams)})
+                    logger.debug("WebSocketServer: cliente suscrito a %s", streams)
 
                 elif msg_type == "command":
                     await self._handle_command(websocket, msg)
@@ -175,8 +222,8 @@ class WebSocketServer:
             while True:
                 streams = client["streams"]
 
-                # Snapshot
-                if "snapshots" in streams:
+                # Snapshot (prioridad máxima — nunca dropear)
+                if "snapshot" in streams:
                     try:
                         msg = client["snapshot_queue"].get_nowait()
                         await self._send(websocket, msg)
@@ -206,7 +253,8 @@ class WebSocketServer:
     async def _handle_command(self, websocket, msg: dict) -> None:
         """Procesa un comando del cliente y emite al EventBus."""
         command = msg.get("command", "")
-        params = msg.get("params", {})
+        # C# envía "payload", Python internamente usa "params"
+        params = msg.get("payload", msg.get("params", {})) or {}
         request_id = msg.get("request_id", str(uuid.uuid4()))
 
         if command not in VALID_COMMANDS:
@@ -218,7 +266,6 @@ class WebSocketServer:
             })
             return
 
-        # Emitir al EventBus como evento de sistema
         from profus.domain.events import FlagsUpdateEvent
         try:
             await self._bus.publish(FlagsUpdateEvent(
@@ -240,18 +287,34 @@ class WebSocketServer:
             })
 
     # ------------------------------------------------------------------
-    # Broadcast
+    # Broadcast público
     # ------------------------------------------------------------------
 
-    async def broadcast_snapshot(self, snapshot_dict: dict) -> None:
-        """Envía un snapshot a todos los clientes suscritos a 'snapshots'."""
-        msg = {"type": "snapshot", **snapshot_dict}
-        # TODO: implementar distribución a queues de clientes activos
-        # En esta versión simplificada, se publica al bus para que el send_loop lo consuma
+    def push_log(self, level: str, tag: str, message: str) -> None:
+        """Empuja una línea de log a todos los clientes suscritos. Llamable desde cualquier thread."""
+        msg = {
+            "type": "bot.log",
+            "ts": time.time(),
+            "level": level,
+            "tag": tag,
+            "message": message,
+        }
+        for client in list(self._clients.values()):
+            if "log" in client["streams"]:
+                try:
+                    client["log_queue"].put_nowait(msg)
+                except asyncio.QueueFull:
+                    pass  # Dropear log si la cola está llena
 
-    async def broadcast_log(self, line: str, level: str = "INFO") -> None:
-        """Envía una línea de log a los clientes suscritos a 'log'."""
-        msg = {"type": "log", "level": level, "line": line, "ts": time.time()}
+    def push_livemap(self, livemap_dict: dict) -> None:
+        """Empuja un LiveMapSnapshot a todos los clientes suscritos."""
+        msg = {"type": "grid.livemap_snapshot", **livemap_dict}
+        for client in list(self._clients.values()):
+            if "livemap" in client["streams"]:
+                try:
+                    client["livemap_queue"].put_nowait(msg)
+                except asyncio.QueueFull:
+                    pass
 
     # ------------------------------------------------------------------
     # Loop de snapshots periódicos
@@ -262,12 +325,19 @@ class WebSocketServer:
         while self._running:
             try:
                 state = self._get_state()
-                if state is not None:
-                    snap = state.to_dict()
-                    snap["timestamp"] = time.time()
-                    snap["type"] = "snapshot"
-                    # Broadcast a todos los clientes (versión simplificada)
-                    # En producción: iterar sobre _clients y agregar a sus queues
+                if state is not None and self._clients:
+                    snap = _state_to_flat_snap(state, time.time())
+                    for client in list(self._clients.values()):
+                        if "snapshot" in client["streams"]:
+                            try:
+                                client["snapshot_queue"].put_nowait(snap)
+                            except asyncio.QueueFull:
+                                # Dropear el más viejo y encolar el nuevo
+                                try:
+                                    client["snapshot_queue"].get_nowait()
+                                    client["snapshot_queue"].put_nowait(snap)
+                                except asyncio.QueueEmpty:
+                                    pass
             except Exception as e:
                 logger.error("WebSocketServer: error en snapshot_loop: %s", e)
             await asyncio.sleep(interval)

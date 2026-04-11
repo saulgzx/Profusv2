@@ -17,6 +17,7 @@ public partial class MainViewModel : ObservableObject
     private readonly DashboardViewModel _dashboard;
     private readonly LogsViewModel _logs;
     private readonly LiveMapViewModel _liveMap;
+    private readonly CombatViewModel _combat;
 
     // ── Estado de conexión ─────────────────────────────────────────────────
     [ObservableProperty] private string _connectionLabel = "● Desconectado";
@@ -35,7 +36,8 @@ public partial class MainViewModel : ObservableObject
         SettingsViewModel settings,
         DashboardViewModel dashboard,
         LogsViewModel logs,
-        LiveMapViewModel liveMap)
+        LiveMapViewModel liveMap,
+        CombatViewModel combat)
     {
         _ws = ws;
         _cfg = cfg;
@@ -43,6 +45,7 @@ public partial class MainViewModel : ObservableObject
         _dashboard = dashboard;
         _logs = logs;
         _liveMap = liveMap;
+        _combat = combat;
 
         _ws.ConnectionStateChanged += OnConnectionStateChanged;
         _ws.SnapshotReceived += snap =>
@@ -53,6 +56,7 @@ public partial class MainViewModel : ObservableObject
                 ActiveRoute = snap.BotMode;
                 BotStateColor = _dashboard.StateColor;
                 _dashboard.ApplySnapshot(snap);
+                _combat.ApplySnapshot(snap);
             });
         };
         _ws.LiveMapReceived += live =>

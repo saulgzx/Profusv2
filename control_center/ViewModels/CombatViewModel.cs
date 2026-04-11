@@ -1,13 +1,16 @@
+using ControlCenter.Models;
 using ControlCenter.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace ControlCenter.ViewModels;
 
 /// <summary>
 /// ViewModel de configuración de combate: perfil activo, filtro de mobs, opciones.
 /// Los cambios se envían al bot vía WS command "set_combat_config".
+/// ApplySnapshot() se llama desde MainViewModel al recibir cada RuntimeSnapshot.
 /// </summary>
 public partial class CombatViewModel : ObservableObject
 {
@@ -47,6 +50,19 @@ public partial class CombatViewModel : ObservableObject
         SpellCooldowns.Add(new SpellCooldownVm { SpellId = 197, Name = "Potencia",   Key = "3", PaCost = 3 });
         SpellCooldowns.Add(new SpellCooldownVm { SpellId = 189, Name = "Sacrificada",Key = "4", PaCost = 2 });
         SpellCooldowns.Add(new SpellCooldownVm { SpellId = 183, Name = "Zarza",      Key = "5", PaCost = 3 });
+    }
+
+    /// <summary>
+    /// Actualiza el estado live de combate desde el RuntimeSnapshot recibido vía WS.
+    /// Debe llamarse desde el Dispatcher (UI thread).
+    /// </summary>
+    public void ApplySnapshot(RuntimeSnapshot snap)
+    {
+        InCombat    = snap.InCombat;
+        MyTurn      = snap.MyTurn;
+        CurrentPa   = snap.Pa;
+        CurrentPm   = snap.Pm;
+        TurnNumber  = snap.TurnNumber;
     }
 
     // ── Comandos ──────────────────────────────────────────────────────────
