@@ -121,20 +121,16 @@ class SnifferAdapter:
 
     async def _start_sniffer(self) -> None:
         """
-        Intenta importar y arrancar DofusSniffer de v1.
-        Si no está disponible (modo test / v1 no importable), loguea warning.
+        Importa y arranca DofusSniffer nativo (profus/ingestion/dofus_sniffer.py).
+        Si no está disponible (Scapy/Npcap no instalado), loguea warning.
         """
         try:
-            import sys
-            import os
-            # Agregar src/ al path para importar v1
-            src_path = os.path.join(os.path.dirname(__file__), "..", "..", "src")
-            if src_path not in sys.path:
-                sys.path.insert(0, src_path)
-            from sniffer import DofusSniffer  # type: ignore
+            from profus.ingestion.dofus_sniffer import DofusSniffer
             self._sniffer = DofusSniffer(
                 port=self._config.port,
                 interface=self._config.interface or None,
+                on_event=self._on_queue_event,
+                debug_mode=self._config.debug_mode,
             )
             # Arrancar en hilo separado (Scapy bloquea)
             self._thread = threading.Thread(

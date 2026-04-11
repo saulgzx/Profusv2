@@ -23,7 +23,6 @@ from profus.domain.events import (
     BotEvent,
     BotModeChangedEvent,
     BotStateChangedEvent,
-    CombatState,
     FighterMovedEvent,
     FightEndEvent,
     FlagsUpdateEvent,
@@ -129,6 +128,9 @@ def _apply_fighter_moved(state: RuntimeState, event: FighterMovedEvent) -> Runti
         existing = fighters[event.actor_id]
         fighters[event.actor_id] = replace(existing, cell_id=event.cell_id)
     new_combat = replace(state.combat, fighters=fighters)
+    # Mantener my_cell sincronizado cuando el propio actor se mueve
+    if state.bot.actor_id and event.actor_id == state.bot.actor_id:
+        new_combat = replace(new_combat, my_cell=event.cell_id)
     return replace(state, combat=new_combat)
 
 
@@ -150,11 +152,9 @@ def _apply_actor_stats(state: RuntimeState, event: ActorStatsEvent) -> RuntimeSt
     )
     new_combat = replace(state.combat, fighters=fighters)
 
-    # Fix Issue #4: actualizar my_cell si es el actor propio
+    # Actualizar my_cell y stats del personaje propio siempre (no solo cuando es None)
     if state.bot.actor_id and event.actor_id == state.bot.actor_id:
-        if state.combat.my_cell is None:
-            new_combat = replace(new_combat, my_cell=event.cell_id)
-        # También actualizar PA/PM del personaje
+        new_combat = replace(new_combat, my_cell=event.cell_id)
         new_char = replace(state.char, pa=event.pa, pm=event.pm, hp=event.hp)
         return replace(state, combat=new_combat, char=new_char)
 
