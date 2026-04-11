@@ -15,6 +15,7 @@ Para tests: usar FakeSnifferAdapter en lugar de SnifferAdapter.
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 import logging
 import threading
 import time
@@ -62,6 +63,9 @@ class SnifferStatus:
     events_emitted: int = 0
     last_event_ts: float = 0.0
     error: str = ""
+    last_packet_type: str = ""
+    actor_id: str = ""
+    recent_events: tuple[dict, ...] = ()
 
 
 class SnifferAdapter:
@@ -85,6 +89,7 @@ class SnifferAdapter:
         # El DofusSniffer de v1 se importa solo si está disponible
         # En modo test, no se importa (FakeSnifferAdapter lo reemplaza)
         self._sniffer = None
+        self._recent_events: deque[dict] = deque(maxlen=40)
 
     async def start(self) -> None:
         """Idempotente: llamar dos veces no rompe."""
@@ -111,30 +116,36 @@ class SnifferAdapter:
         logger.info("SnifferAdapter: detenido")
 
     def status(self) -> SnifferStatus:
+        packets_captured = self._status.packets_captured
+        last_packet_type = self._status.last_packet_type
+        actor_id = self._status.actor_id
+        if self._sniffer is not None:
+            packets_captured = int(getattr(self._sniffer, "packets_captured", packets_captured))
+            last_packet_type = str(getattr(self._sniffer, "last_packet_type", last_packet_type))
+            actor_id = str(getattr(self._sniffer, "my_actor_id", actor_id))
         return SnifferStatus(
             running=self._running,
-            packets_captured=self._status.packets_captured,
+            packets_captured=packets_captured,
             events_emitted=self._status.events_emitted,
             last_event_ts=self._status.last_event_ts,
             error=self._status.error,
+            last_packet_type=last_packet_type,
+            actor_id=actor_id,
+            recent_events=tuple(self._recent_events),
         )
 
     async def _start_sniffer(self) -> None:
         """
-        Intenta importar y arrancar DofusSniffer de v1.
-        Si no está disponible (modo test / v1 no importable), loguea warning.
+        Importa y arranca DofusSniffer nativo (Scapy).
+        Requiere Npcap instalado y privilegios de administrador en Windows.
         """
         try:
-            import sys
-            import os
-            # Agregar src/ al path para importar v1
-            src_path = os.path.join(os.path.dirname(__file__), "..", "..", "src")
-            if src_path not in sys.path:
-                sys.path.insert(0, src_path)
-            from sniffer import DofusSniffer  # type: ignore
+            from profus.ingestion.dofus_sniffer import DofusSniffer
             self._sniffer = DofusSniffer(
                 port=self._config.port,
                 interface=self._config.interface or None,
+                on_event=self._on_queue_event,
+                debug_mode=self._config.debug_mode,
             )
             # Arrancar en hilo separado (Scapy bloquea)
             self._thread = threading.Thread(
@@ -143,6 +154,7 @@ class SnifferAdapter:
                 name="DofusSniffer",
             )
             self._thread.start()
+            logger.info("SnifferAdapter: hilo DofusSniffer arrancado en puerto %d", self._config.port)
         except ImportError as e:
             self._status.error = f"DofusSniffer no disponible: {e}"
             logger.warning("SnifferAdapter: %s (usar FakeSnifferAdapter en tests)", self._status.error)
@@ -168,6 +180,7 @@ class SnifferAdapter:
         Convierte eventos del queue de v1 a BotEvents tipados.
         Llamado desde el hilo del sniffer, usa asyncio.run_coroutine_threadsafe.
         """
+        self._remember_event(event_type, data)
         event = self._map_event(event_type, data)
         if event is None:
             return
@@ -175,6 +188,42 @@ class SnifferAdapter:
         self._status.last_event_ts = time.time()
         if self._loop and not self._loop.is_closed():
             asyncio.run_coroutine_threadsafe(self._emit(event), self._loop)
+
+    def _remember_event(self, event_type: str, data: dict) -> None:
+        self._status.last_packet_type = event_type
+        actor_id = str(data.get("actor_id", "") or "")
+        if actor_id:
+            self._status.actor_id = actor_id
+        self._recent_events.append({
+            "ts": time.time(),
+            "event_type": event_type,
+            "summary": self._summarize_event(event_type, data),
+        })
+
+    @staticmethod
+    def _summarize_event(event_type: str, data: dict) -> str:
+        if event_type == "map_loaded":
+            return f"map_id={data.get('map_id', -1)} coords={data.get('coords', '')}"
+        if event_type in {"turn_start", "turn_end"}:
+            return f"actor={data.get('actor_id', '')}"
+        if event_type == "actor_stats":
+            return (
+                f"actor={data.get('actor_id', '')} hp={data.get('hp', 0)} "
+                f"pa={data.get('pa', 0)} pm={data.get('pm', 0)} cell={data.get('cell_id', -1)}"
+            )
+        if event_type == "spell_cooldown":
+            return (
+                f"spell={data.get('spell_id', 0)} cd={data.get('turns_remaining', 0)} "
+                f"actor={data.get('actor_id', '')}"
+            )
+        if event_type == "map_actor":
+            return (
+                f"actor={data.get('actor_id', '')} kind={data.get('entity_kind', '')} "
+                f"cell={data.get('cell_id', -1)} op={data.get('operation', '')}"
+            )
+        if event_type == "raw_packet":
+            return str(data.get("data", ""))[:120]
+        return ", ".join(f"{k}={v}" for k, v in list(data.items())[:4])
 
     def _map_event(self, event_type: str, data: dict) -> BotEvent | None:
         """
@@ -196,10 +245,15 @@ class SnifferAdapter:
             case "placement":
                 return PlacementEvent(raw=data.get("raw", ""), timestamp=ts)
             case "game_action":
+                raw_params = data.get("params", "")
+                if isinstance(raw_params, str):
+                    params_tuple = (raw_params,) if raw_params else ()
+                else:
+                    params_tuple = tuple(raw_params)
                 return GameActionEvent(
                     actor_id=data.get("actor_id", ""),
                     action_id=str(data.get("action_id", "")),
-                    params=tuple(data.get("params", [])),
+                    params=params_tuple,
                     timestamp=ts,
                 )
             case "pa_update":
@@ -274,12 +328,17 @@ class SnifferAdapter:
                     actor_id=str(data.get("actor_id", "")),
                     entity_kind=str(data.get("entity_kind", "other")),
                     cell_id=int(data.get("cell_id", -1)),
+                    direction=int(data.get("direction", 0)),
                     template_ids=tuple(data.get("template_ids", [])),
                     mob_signature=str(data.get("mob_signature", "")),
                     total_monsters=int(data.get("total_monsters", 0)),
                     total_level=int(data.get("total_level", 0)),
+                    levels=tuple(data.get("levels", [])),
                     leader_template_id=data.get("leader_template_id"),
+                    sprite_type=str(data.get("sprite_type", "")),
+                    extras=str(data.get("extras", "")),
                     operation=str(data.get("operation", "+")),
+                    raw=str(data.get("raw", "")),
                     timestamp=ts,
                 )
             case "spell_cooldown":
@@ -289,6 +348,8 @@ class SnifferAdapter:
                     turns_remaining=int(data.get("turns_remaining", 0)),
                     timestamp=ts,
                 )
+            case "raw_packet":
+                return None
             case _:
                 if self._config.debug_mode:
                     logger.debug("SnifferAdapter: evento desconocido: %s = %s", event_type, data)

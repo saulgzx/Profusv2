@@ -165,14 +165,19 @@ class MapActorEvent(BotEvent):
     """Desde GM paquete — actor del mapa (mob, jugador, NPC, etc.)."""
     type: str = "map.actor"
     actor_id: str = ""
-    entity_kind: str = ""         # "mob_group" | "fight_marker" | "removed" | "other"
+    entity_kind: str = ""         # "mob_group" | "fight_marker" | "player" | "npc" | "removed" | "other"
     cell_id: int = -1
+    direction: int = 0
     template_ids: tuple = ()
     mob_signature: str = ""       # template_ids joined por ","
     total_monsters: int = 0
     total_level: int = 0
+    levels: tuple = ()            # niveles individuales por monstruo
     leader_template_id: int | None = None
+    sprite_type: str = ""
+    extras: str = ""              # todo lo que viene después de parts[4]
     operation: str = ""           # "+" | "-" | "~"
+    raw: str = ""                 # datos crudos para debug
 
 
 # ---------------------------------------------------------------------------
@@ -278,6 +283,14 @@ class LiveMapSnapshotEvent(BotEvent):
     slopes: dict | None = None
     fighters: tuple = ()
     resources: tuple = ()
+    grid_score: int = 0
+    cell_count: int = 560
+    map_actors: tuple = ()     # datos completos de todos los actores GM (para panel de entidades)
+    calibration_method: str = ""
+    calibration_sample_count: int = 0
+    calibration_rms_error: float = 0.0
+    calibration_max_error: float = 0.0
+    calibration_sample_cells: tuple = ()
 
 
 # ---------------------------------------------------------------------------

@@ -1,73 +1,21 @@
-# config/calibration.yaml — Calibración del grid isométrico de Dofus Retro 1.29
-#
-# Este archivo se actualiza automáticamente cuando GridProjector detecta un origen
-# mediante RANSAC y el usuario lo valida (o lo guarda vía IPC save_calibration).
-#
-# Estructura del grid isométrico Dofus Retro:
-#   - 560 celdas (0..559), 40 columnas x 14 filas
-#   - Vector columna (col_x, col_y): desplazamiento píxel al moverse +1 columna
-#   - Vector fila (row_x, row_y): desplazamiento píxel al moverse +1 fila
-#   - Origen (ox, oy): píxel de la celda 0 en pantalla
-
 cell_calibration:
-
-  # ── Slopes (vectores del grid isométrico) ──────────────────────────────────
-  # Derivados empíricamente del mapa del juego a resolución 1024x768.
-  # Para resoluciones distintas, reescalar proporcionalmente.
   slopes:
-    col_x: -43.0    # desplazamiento x al avanzar 1 columna
-    col_y:  21.5    # desplazamiento y al avanzar 1 columna
-    row_x:  43.0    # desplazamiento x al avanzar 1 fila
-    row_y:  21.5    # desplazamiento y al avanzar 1 fila
-
-  # ── RANSAC config (usado por IsoGridDetector) ──────────────────────────────
+    col_x: -43.0
+    col_y: 21.5
+    row_x: 43.0
+    row_y: 21.5
   ransac:
-    # Número mínimo de "rings" (conjuntos de actores) para aceptar calibración
     min_rings: 2
-    # Spread máximo aceptable en píxeles (si la varianza es mayor, rechazamos)
     max_spread_px: 280
-    # Número de iteraciones RANSAC
     iterations: 200
-
-  # ── Fallback origins ───────────────────────────────────────────────────────
-  # Lista de orígenes candidatos (ox, oy) en píxeles absolutos de pantalla.
-  # Se prueban en orden; se usa el primero que produce un grid coherente.
-  # Añadir más entradas si se juega en diferentes resoluciones o posiciones de ventana.
   map_origins:
-    - [512, 140]   # resolución 1024x768, ventana a pantalla completa
-    - [512, 160]   # variante con barra de título visible
-    - [490, 135]   # ventana desplazada levemente a la izquierda
-
-  # ── Origins por fingerprint ────────────────────────────────────────────────
-  # fingerprint = IDs de celda de los luchadores al inicio de combate, ordenados.
-  # Permite calibración exacta para mapas de combate conocidos.
-  # Formato: "cell1,cell2,...": [ox, oy]
-  map_origins_by_fingerprint:
-    # Ejemplo: mapa de inicio de Astrub
-    # "185,301": [510, 138]
-
-  # ── Origins por map_id ────────────────────────────────────────────────────
-  # Permite fijar el origen para un mapa concreto (fuera de combate).
-  # Formato: "map_id": [ox, oy]
-  map_origins_by_map_id:
-    # Trool Fair — campo de trigo principal
-    # "673": [512, 142]
-    # Astrub market
-    # "1234": [508, 138]
-
-# ── Nodos de recursos estáticos por mapa ─────────────────────────────────────
-# Posiciones conocidas de recursos en cada mapa (coordenadas de pantalla + cell_id).
-# FarmingCoordinator usa estos datos cuando el sniffer no ha detectado actores.
-#
-# resource_nodes_by_map_id:
-#   "673":   # map_id como string
-#     - profession: "Campesino"
-#       resource_name: "Trigo"
-#       screen_xy: [320, 450]
-#       cell_id: 100
-#     - profession: "Campesino"
-#       resource_name: "Trigo"
-#       screen_xy: [400, 350]
-#       cell_id: 101
-
+  - - 512
+    - 140
+  - - 512
+    - 160
+  - - 490
+    - 135
+  map_origins_by_fingerprint: null
+  map_origins_by_map_id: null
+  screen_warp_samples_by_map_id: null
 resource_nodes_by_map_id: {}

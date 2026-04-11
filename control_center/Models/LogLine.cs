@@ -58,6 +58,6 @@ public sealed class BotCommand
     [JsonPropertyName("command")]
     public string Command { get; init; } = "";
 
-    [JsonPropertyName("payload")]
-    public Dictionary<string, object>? Payload { get; init; }
+    [JsonPropertyName("params")]
+    public Dictionary<string, object>? Params { get; init; }
 }

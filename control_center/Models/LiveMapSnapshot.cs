@@ -26,11 +26,32 @@ public sealed class LiveMapSnapshot
     [JsonPropertyName("grid_score")]
     public int GridScore { get; init; }
 
+    [JsonPropertyName("cell_count")]
+    public int CellCount { get; init; } = 560;
+
     [JsonPropertyName("origin")]
     public double[]? Origin { get; init; }
 
     [JsonPropertyName("slopes")]
     public SlopeInfo? Slopes { get; init; }
+
+    [JsonPropertyName("map_actors")]
+    public List<MapActorInfo> MapActors { get; init; } = [];
+
+    [JsonPropertyName("calibration_method")]
+    public string CalibrationMethod { get; init; } = "";
+
+    [JsonPropertyName("calibration_sample_count")]
+    public int CalibrationSampleCount { get; init; }
+
+    [JsonPropertyName("calibration_rms_error")]
+    public double CalibrationRmsError { get; init; }
+
+    [JsonPropertyName("calibration_max_error")]
+    public double CalibrationMaxError { get; init; }
+
+    [JsonPropertyName("calibration_sample_cells")]
+    public List<int> CalibrationSampleCells { get; init; } = [];
 }
 
 public sealed class FighterInfo
@@ -40,6 +61,9 @@ public sealed class FighterInfo
 
     [JsonPropertyName("team_id")]
     public int TeamId { get; init; }
+
+    [JsonPropertyName("entity_kind")]
+    public string EntityKind { get; init; } = "";
 
     [JsonPropertyName("cell_id")]
     public int CellId { get; init; }
@@ -85,4 +109,46 @@ public sealed class SlopeInfo
 
     [JsonPropertyName("row_y")]
     public double RowY { get; init; }
+}
+
+public sealed class MapActorInfo
+{
+    [JsonPropertyName("actor_id")]
+    public string ActorId { get; init; } = "";
+
+    [JsonPropertyName("entity_kind")]
+    public string EntityKind { get; init; } = "";
+
+    [JsonPropertyName("cell_id")]
+    public int CellId { get; init; }
+
+    [JsonPropertyName("direction")]
+    public int Direction { get; init; }
+
+    [JsonPropertyName("template_ids")]
+    public List<int> TemplateIds { get; init; } = [];
+
+    [JsonPropertyName("total_monsters")]
+    public int TotalMonsters { get; init; }
+
+    [JsonPropertyName("total_level")]
+    public int TotalLevel { get; init; }
+
+    [JsonPropertyName("levels")]
+    public List<int> Levels { get; init; } = [];
+
+    [JsonPropertyName("sprite_type")]
+    public string SpriteType { get; init; } = "";
+
+    [JsonPropertyName("extras")]
+    public string Extras { get; init; } = "";
+
+    [JsonPropertyName("grid_xy")]
+    public List<int> GridXy { get; init; } = [];
+
+    [JsonPropertyName("raw")]
+    public string Raw { get; init; } = "";
+
+    [JsonPropertyName("operation")]
+    public string Operation { get; init; } = "+";
 }

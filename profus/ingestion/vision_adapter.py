@@ -149,6 +149,28 @@ class VisionAdapter:
             return self._screen.capture()
         return None
 
+    def monitor_region(self) -> dict | None:
+        """Región actual de la ventana/monitor del juego en coordenadas absolutas."""
+        screen = self._screen
+        if screen is None:
+            return None
+        try:
+            screen.refresh_monitor_from_window()
+        except Exception:
+            pass
+        try:
+            region = getattr(screen, "monitor", None)
+            if isinstance(region, dict):
+                return {
+                    "left": int(region.get("left", 0)),
+                    "top": int(region.get("top", 0)),
+                    "width": int(region.get("width", 0)),
+                    "height": int(region.get("height", 0)),
+                }
+        except Exception:
+            return None
+        return None
+
     def _apply_game_crop(self, frame):
         """Recorta el frame al área del juego."""
         import numpy as np
@@ -204,4 +226,7 @@ class FakeVisionAdapter:
             ))
 
     def request_capture(self):
+        return None
+
+    def monitor_region(self) -> dict | None:
         return None

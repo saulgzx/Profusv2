@@ -72,6 +72,7 @@ async def run(config_dir: str = "config", route_name: str | None = None) -> None
         map_origins=calib.get("map_origins", []),
         map_origins_by_fingerprint=calib.get("map_origins_by_fingerprint", {}),
         map_origins_by_map_id=calib.get("map_origins_by_map_id", {}),
+        screen_warp_samples_by_map_id=calib.get("screen_warp_samples_by_map_id", {}),
     )
     grid = GridProjector(grid_config, emit=bus.publish)
 
@@ -82,8 +83,62 @@ async def run(config_dir: str = "config", route_name: str | None = None) -> None
         grid_projector=grid,
     )
 
-    # Suscribir tracker a eventos relevantes
-    bus.subscribe("map.actor", lambda e: tracker.on_map_actor(e))
+    # Suscribir tracker a eventos relevantes + registrar entidades en grid para livemap
+    def _on_map_actor(event):
+        tracker.on_map_actor(event)
+        if event.operation == "+" and event.cell_id >= 0:
+            # Guardar datos completos para el panel de entidades
+            grid.register_map_actor(event.actor_id, {
+                "actor_id":       event.actor_id,
+                "entity_kind":    event.entity_kind,
+                "cell_id":        event.cell_id,
+                "direction":      event.direction,
+                "template_ids":   list(event.template_ids),
+                "mob_signature":  event.mob_signature,
+                "total_monsters": event.total_monsters,
+                "total_level":    event.total_level,
+                "levels":         list(event.levels),
+                "sprite_type":    event.sprite_type,
+                "extras":         event.extras,
+                "raw":            event.raw,
+                "operation":      event.operation,
+            })
+            if event.entity_kind == "mob_group":
+                # Mobs = equipo 0 (enemigo, rojo en el mapa)
+                grid.register_fighter(
+                    fighter_id=event.actor_id,
+                    team=0,
+                    cell_id=event.cell_id,
+                    hp=0,
+                    entity_kind="mob_group",
+                )
+                logger.debug("MAP_ACTOR mob_group registered: actor=%s cell=%s fighters_count=%d",
+                             event.actor_id, event.cell_id, len(grid._fighters))
+            elif event.entity_kind in {"player", "npc", "other"}:
+                player_id = holder.current.bot.actor_id
+                if player_id and event.actor_id == player_id:
+                    team = 1
+                    entity_kind = "player"
+                elif event.entity_kind == "npc":
+                    team = 3
+                    entity_kind = "npc"
+                else:
+                    team = 2
+                    entity_kind = event.entity_kind or "other"
+                grid.register_fighter(
+                    fighter_id=event.actor_id,
+                    team=team,
+                    cell_id=event.cell_id,
+                    hp=100,
+                    entity_kind=entity_kind,
+                )
+                logger.info("MAP_ACTOR %s→fighter: actor=%s cell=%s team=%d total_fighters=%d",
+                            entity_kind, event.actor_id, event.cell_id, team, len(grid._fighters))
+        elif event.operation in ("-", "~") or event.cell_id < 0 or event.entity_kind == "removed":
+            logger.info("MAP_ACTOR remove: actor=%s kind=%s", event.actor_id, event.entity_kind)
+            grid.unregister_actor(event.actor_id)
+
+    bus.subscribe("map.actor", _on_map_actor)
     bus.subscribe("map.loaded", lambda e: tracker.on_map_loaded(e))
     bus.subscribe("char.pods_update", lambda e: tracker.on_pods_update(e))
 
@@ -92,6 +147,24 @@ async def run(config_dir: str = "config", route_name: str | None = None) -> None
     bus.subscribe("map.loaded", lambda e: grid.on_map_loaded(e))
     bus.subscribe("combat.fighter_moved", lambda e: grid.on_fighter_moved(e))
     bus.subscribe("combat.actor_stats", lambda e: grid.on_actor_stats(e))
+
+    # Registrar fighters en el grid cuando se unen al combate (GJK)
+    def _on_join_fighter(event):
+        try:
+            team = int(event.team_id)
+        except (ValueError, TypeError):
+            team = 0
+        grid.register_fighter(
+            fighter_id=event.fighter_id,
+            team=team,
+            cell_id=event.cell_id,
+            entity_kind="fighter",
+        )
+    bus.subscribe("combat.join_fighter", _on_join_fighter)
+
+    # Inicializar map_data con la raíz del proyecto
+    from profus.config.map_data import init as init_map_data
+    init_map_data(Path(config_dir).parent if Path(config_dir).name == "config" else Path(config_dir))
 
     # ── Adapters ─────────────────────────────────────────────────────
     test_mode = cfg.get("bot", {}).get("test_mode", False)
@@ -157,6 +230,18 @@ async def run(config_dir: str = "config", route_name: str | None = None) -> None
 
     # ── IPC Server ───────────────────────────────────────────────────
     ipc_cfg = cfg.get("ipc", {})
+    def _sniffer_snapshot() -> dict:
+        status = sniffer.status()
+        return {
+            "sniffer_running": status.running,
+            "sniffer_packets_captured": status.packets_captured,
+            "sniffer_events_emitted": status.events_emitted,
+            "sniffer_last_event_ts": status.last_event_ts,
+            "sniffer_last_packet_type": status.last_packet_type,
+            "sniffer_actor_id": status.actor_id,
+            "sniffer_error": status.error,
+            "sniffer_recent_events": list(status.recent_events),
+        }
     ws_server = WebSocketServer(
         config=IPCConfig(
             host=ipc_cfg.get("host", "localhost"),
@@ -165,6 +250,7 @@ async def run(config_dir: str = "config", route_name: str | None = None) -> None
         ),
         bus=bus,
         state_getter=lambda: holder.current,
+        diagnostics_getter=_sniffer_snapshot,
     )
 
     # ── Stats Tracker ────────────────────────────────────────────────
@@ -185,12 +271,123 @@ async def run(config_dir: str = "config", route_name: str | None = None) -> None
     bus.subscribe("combat.turn_end", on_turn_end)
     bus.subscribe("combat.fight_end", on_fight_end)
 
+    async def on_ws_command(event):
+        if event.key != "ws_command" or not isinstance(event.value, dict):
+            return
+
+        payload = dict(event.value)
+        command = str(payload.get("command", "") or "")
+        params = payload.get("params", {}) or {}
+
+        if command == "save_calibration":
+            map_id = holder.current.map.map_id
+            origin = grid.current_origin()
+            if map_id >= 0 and origin is not None:
+                config_loader.save_map_origin(map_id, origin)
+                logger.info("Calibration saved for map_id=%s origin=%s", map_id, origin)
+            return
+
+        if command == "grid.capture_sample":
+            try:
+                map_id = int(params.get("map_id", holder.current.map.map_id))
+                cell_id = int(params.get("cell_id", -1))
+                screen_x = int(params.get("screen_x"))
+                screen_y = int(params.get("screen_y"))
+            except (TypeError, ValueError):
+                logger.warning("Invalid calibration sample payload: %s", params)
+                return
+
+            sample = grid.add_screen_warp_sample(
+                map_id=map_id,
+                cell_id=cell_id,
+                screen_x=screen_x,
+                screen_y=screen_y,
+                actor_id=str(params.get("actor_id", "") or ""),
+                entity_kind=str(params.get("entity_kind", "") or ""),
+            )
+            if sample is not None:
+                config_loader.save_screen_warp_sample(map_id, sample)
+            return
+
+        if command == "grid.clear_samples":
+            try:
+                map_id = int(params.get("map_id", holder.current.map.map_id))
+            except (TypeError, ValueError):
+                logger.warning("Invalid clear_samples payload: %s", params)
+                return
+            grid.clear_screen_warp_samples(map_id)
+            config_loader.clear_screen_warp_samples(map_id)
+            logger.info("Calibration samples cleared for map_id=%s", map_id)
+            return
+
+        if command == "grid.set_default_origin":
+            # Copiar muestras screen_warp del mapa actual como fallback global
+            default_samples = grid.set_as_default_samples()
+            if default_samples:
+                config_loader.save_default_warp_samples(default_samples)
+                logger.info("Default warp samples set from map_id=%s (%d samples)", grid._current_map_id, len(default_samples))
+            else:
+                # Sin muestras suficientes: guardar al menos el origen simple
+                origin = grid.current_origin()
+                if origin is not None:
+                    config_loader.save_default_origin(origin)
+                    # Actualizar en memoria para efecto inmediato
+                    if grid._config.map_origins:
+                        grid._config.map_origins[0] = list(origin)
+                    else:
+                        grid._config.map_origins.append(list(origin))
+                    logger.info("Default origin set to %s for all maps", origin)
+                else:
+                    logger.warning("grid.set_default_origin: no active origin or samples to save")
+            return
+
+    bus.subscribe("bot.flags_update", on_ws_command)
+
     # ── Arrancar todo ────────────────────────────────────────────────
     await sniffer.start()
     await vision.start()
     await ws_server.start()
 
-    logger.info("Profus v2: sistema arrancado")
+    logger.info("=== Profus v2 arrancado — LiveMap task activa ===")
+
+    # ── Tarea independiente: LiveMap snapshot cada 500ms ─────────────
+    # Se ejecuta SIEMPRE, sin importar lo que haga el loop principal.
+    async def _livemap_task() -> None:
+        _last_diag = 0.0
+        while True:
+            try:
+                grid.set_monitor_region(vision.monitor_region())
+            except Exception:
+                pass
+            cur_map_id = holder.current.map.map_id
+            all_resources = [
+                {
+                    "cell_id":       r.cell_id,
+                    "resource_name": r.resource_name,
+                    "screen_xy":     list(r.screen_xy) if r.screen_xy else [],
+                    "available":     r.available,
+                }
+                for r in tracker._resource_nodes.get(cur_map_id, [])
+            ]
+            grid.set_resources(all_resources)
+            await grid.emit_livemap_snapshot()
+
+            # Log de diagnóstico cada 15s
+            now = time.time()
+            if now - _last_diag >= 15.0:
+                _last_diag = now
+                fighter_summary = ", ".join(
+                    f"actor={fid} cell={f.cell_id} team={f.team}"
+                    for fid, f in list(grid._fighters.items())[:8]
+                )
+                logger.info(
+                    "[LiveMap] map=%d fighters=%d map_actors=%d | %s",
+                    cur_map_id, len(grid._fighters), len(grid._map_actors),
+                    fighter_summary or "ninguno",
+                )
+            await asyncio.sleep(0.5)
+
+    livemap_loop = asyncio.create_task(_livemap_task())
 
     # ── Loop principal ───────────────────────────────────────────────
     try:
@@ -233,12 +430,10 @@ async def run(config_dir: str = "config", route_name: str | None = None) -> None
             else:
                 await asyncio.sleep(0.1)
 
-            # LiveMap snapshot periódico
-            await grid.emit_livemap_snapshot()
-
     except asyncio.CancelledError:
         logger.info("Profus v2: loop cancelado")
     finally:
+        livemap_loop.cancel()
         await sniffer.stop()
         await vision.stop()
         await ws_server.stop()

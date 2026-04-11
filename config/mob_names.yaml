@@ -1,0 +1,23 @@
+# config/mob_names.yaml — Nombres de monstruos Dofus Retro 1.29 por template_id
+# Usar: profus/config/mob_names.py  get_mob_name(template_id) → str
+# Poblar con nuevos IDs a medida que se van encontrando en el campo.
+
+mob_names:
+  # ── Praderas / Bosques Amakna ──────────────────────────────────────────────
+  48: "Girasol Salvaje"
+  61: "Girasol Salvaje"
+  79: "Girasol Salvaje"
+  52: "Arakna"
+  59: "Jalato"
+  101: "Champi Champ"
+  134: "Jalatin Blanco"
+  148: "Jefe Jalato de Guerra"
+  149: "Jefe Jalato"
+  # ── Gobblins / Goblins ────────────────────────────────────────────────────
+  6: "Goblin"
+  7: "Goblin Guardián"
+  8: "Goblin Ladrón"
+  # ── Bandidos ──────────────────────────────────────────────────────────────
+  36: "Bandido Ladrón"
+  37: "Bandido Maestro"
+  # ── Agregando más a medida que se encuentren ─────────────────────────────

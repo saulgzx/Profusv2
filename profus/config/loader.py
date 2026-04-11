@@ -102,6 +102,132 @@ class ConfigLoader:
         except Exception as e:
             logger.error("ConfigLoader: error al guardar calibración: %s", e)
 
+    def save_default_origin(self, origin: tuple) -> None:
+        """Establece el origen como fallback para todos los mapas (map_origins[0])."""
+        try:
+            import yaml
+            path = self._dir / "calibration.yaml"
+            if path.exists():
+                with open(path, encoding="utf-8") as f:
+                    data = yaml.safe_load(f) or {}
+            else:
+                data = {}
+
+            calib = data.setdefault("cell_calibration", {})
+            origins = calib.setdefault("map_origins", [])
+            if origins:
+                origins[0] = list(origin)
+            else:
+                origins.append(list(origin))
+
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(data, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
+
+            logger.info("ConfigLoader: origen predeterminado actualizado → %s", origin)
+        except Exception as e:
+            logger.error("ConfigLoader: error al guardar origen predeterminado: %s", e)
+
+    def save_map_origin(self, map_id: int, origin: tuple) -> None:
+        """Persiste un origen manual asociado a un map_id concreto."""
+        try:
+            import yaml
+            path = self._dir / "calibration.yaml"
+            if path.exists():
+                with open(path, encoding="utf-8") as f:
+                    data = yaml.safe_load(f) or {}
+            else:
+                data = {}
+
+            calib = data.setdefault("cell_calibration", {})
+            by_map_id = calib.setdefault("map_origins_by_map_id", {})
+            by_map_id[str(map_id)] = list(origin)
+
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(data, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
+
+            logger.info("ConfigLoader: origen manual guardado para map_id %s → %s", map_id, origin)
+        except Exception as e:
+            logger.error("ConfigLoader: error al guardar origen por map_id: %s", e)
+
+    def save_screen_warp_sample(self, map_id: int, sample: dict) -> None:
+        """Persiste una muestra manual de calibración de pantalla para un mapa."""
+        try:
+            import yaml
+            path = self._dir / "calibration.yaml"
+            if path.exists():
+                with open(path, encoding="utf-8") as f:
+                    data = yaml.safe_load(f) or {}
+            else:
+                data = {}
+
+            calib = data.setdefault("cell_calibration", {})
+            by_map = calib.setdefault("screen_warp_samples_by_map_id", {})
+            key = str(map_id)
+            samples = list(by_map.get(key, []) or [])
+
+            cell_id = int(sample.get("cell_id", -1))
+            filtered = []
+            for item in samples:
+                try:
+                    if int(item.get("cell_id", -1)) == cell_id:
+                        continue
+                except Exception:
+                    pass
+                filtered.append(item)
+            filtered.append(dict(sample))
+            by_map[key] = filtered
+
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(data, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
+
+            logger.info("ConfigLoader: muestra de calibración guardada map_id=%s cell=%s", map_id, cell_id)
+        except Exception as e:
+            logger.error("ConfigLoader: error al guardar muestra de calibración: %s", e)
+
+    def save_default_warp_samples(self, samples: list) -> None:
+        """Persiste muestras de calibración bajo la clave '_default' (fallback global)."""
+        try:
+            import yaml
+            path = self._dir / "calibration.yaml"
+            if path.exists():
+                with open(path, encoding="utf-8") as f:
+                    data = yaml.safe_load(f) or {}
+            else:
+                data = {}
+
+            calib = data.setdefault("cell_calibration", {})
+            by_map = calib.setdefault("screen_warp_samples_by_map_id", {})
+            by_map["_default"] = [dict(s) for s in samples]
+
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(data, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
+
+            logger.info("ConfigLoader: muestras predeterminadas guardadas (%d muestras)", len(samples))
+        except Exception as e:
+            logger.error("ConfigLoader: error al guardar muestras predeterminadas: %s", e)
+
+    def clear_screen_warp_samples(self, map_id: int) -> None:
+        """Elimina todas las muestras manuales de un mapa."""
+        try:
+            import yaml
+            path = self._dir / "calibration.yaml"
+            if path.exists():
+                with open(path, encoding="utf-8") as f:
+                    data = yaml.safe_load(f) or {}
+            else:
+                data = {}
+
+            calib = data.setdefault("cell_calibration", {})
+            by_map = calib.setdefault("screen_warp_samples_by_map_id", {})
+            by_map.pop(str(map_id), None)
+
+            with open(path, "w", encoding="utf-8") as f:
+                yaml.safe_dump(data, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
+
+            logger.info("ConfigLoader: muestras de calibración eliminadas para map_id=%s", map_id)
+        except Exception as e:
+            logger.error("ConfigLoader: error al limpiar muestras de calibración: %s", e)
+
     def start_watch(self) -> None:
         """Inicia watchdog de archivos."""
         try:

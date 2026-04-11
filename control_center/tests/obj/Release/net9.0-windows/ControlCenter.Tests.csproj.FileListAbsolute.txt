@@ -1,0 +1,8 @@
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\bin\Release\net9.0-windows\.msCoverageSourceRootsMapping_ControlCenter.Tests
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\bin\Release\net9.0-windows\CoverletSourceRootsMapping_ControlCenter.Tests
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\obj\Release\net9.0-windows\ControlCenter.Tests.csproj.AssemblyReference.cache
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\obj\Release\net9.0-windows\ControlCenter.Tests.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\obj\Release\net9.0-windows\ControlCenter.Tests.AssemblyInfoInputs.cache
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\obj\Release\net9.0-windows\ControlCenter.Tests.AssemblyInfo.cs
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\obj\Release\net9.0-windows\ControlCenter.Tests.csproj.CoreCompileInputs.cache
+C:\Users\Alexis\OneDrive\Desktop\ProfusV2\control_center\tests\obj\Release\net9.0-windows\ControlCenter.Tests.sourcelink.json

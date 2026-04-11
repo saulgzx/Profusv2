@@ -1,0 +1,30 @@
+# config/leveling.yaml — Configuración del modo leveling (subida de nivel)
+# Leído por ConfigLoader junto con bot.yaml, farming.yaml, etc.
+
+leveling:
+  enabled: true
+
+  # Firma de mobs objetivo (template_ids del sniffer GM separados por coma)
+  # Vacío = atacar cualquier grupo dentro de los límites
+  target_signatures: []
+
+  # Límites del grupo a atacar
+  min_monsters: 1
+  max_monsters: 4
+  max_total_level: 200      # Suma de niveles del grupo (0 = sin límite)
+
+  # Comportamiento cuando no hay mobs en el mapa
+  empty_scans_before_move: 3
+  scan_interval_ms: 800
+
+  # Perfil de combate a usar
+  combat_profile: "Sadida"
+
+  # Timeout de combate en segundos (0 = usar default del CombatCoordinator)
+  combat_timeout_s: 0
+
+  # Huida si HP baja de este porcentaje
+  flee_hp_pct: 15.0
+
+  # Mobs en lista negra por template_id (no atacar)
+  blacklist_signatures: []

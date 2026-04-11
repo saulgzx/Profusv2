@@ -85,3 +85,26 @@ public sealed class NullToBoolConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => throw new NotSupportedException();
 }
+
+/// <summary>
+/// string hex ("#RRGGBB") → System.Windows.Media.Color.
+/// Permite bindear propiedades string del ViewModel a Color= en SolidColorBrush.
+/// FallbackValue: gris #888888.
+/// </summary>
+public sealed class StringToColorConverter : IValueConverter
+{
+    private static readonly Color _fallback = Color.FromRgb(0x88, 0x88, 0x88);
+
+    public object Convert(object? value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is string hex && !string.IsNullOrWhiteSpace(hex))
+        {
+            try { return (Color)ColorConverter.ConvertFromString(hex); }
+            catch { /* inválido → fallback */ }
+        }
+        return _fallback;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}

@@ -9,7 +9,7 @@ bot:
   test_mode: false
 
   # Habilita logs detallados de paquetes TCP crudos
-  debug_mode: false
+  debug_mode: true
 
   # Intervalo de polling de visión en milisegundos
   vision_poll_ms: 200

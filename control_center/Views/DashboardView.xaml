@@ -11,7 +11,6 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- ── Fila 1: Personaje + Mapa ─────────────────────────────────── -->
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="280" />
@@ -19,12 +18,10 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Card: Personaje -->
                 <Border Grid.Column="0" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="PERSONAJE" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
 
-                        <!-- HP -->
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="40" />
@@ -40,7 +37,6 @@
                             </TextBlock>
                         </Grid>
 
-                        <!-- Pods -->
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="40" />
@@ -56,9 +52,8 @@
                             </TextBlock>
                         </Grid>
 
-                        <!-- PA / PM -->
-                        <StackPanel Orientation="Horizontal" Spacing="20">
-                            <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,20,0">
                                 <TextBlock Text="PA" Style="{StaticResource LabelSec}" />
                                 <TextBlock Text="{Binding Pa}" Style="{StaticResource BigValue}"
                                            Foreground="{StaticResource AccentBrush}" />
@@ -72,7 +67,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Card: Mapa + Estado -->
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -80,7 +74,6 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Mapa -->
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="MAPA ACTUAL" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
                             <TextBlock Text="{Binding MapCoords}" FontSize="28" FontWeight="Bold"
@@ -89,13 +82,12 @@
                                        Style="{StaticResource LabelSec}" Margin="0,4,0,0" />
                         </StackPanel>
 
-                        <!-- Estado bot -->
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="ESTADO" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
-                                <Ellipse Width="10" Height="10" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <Ellipse.Fill>
-                                        <SolidColorBrush Color="{Binding StateColor, FallbackValue='#888888'}" />
+                                        <SolidColorBrush Color="{Binding StateColor, Converter={StaticResource StringToColor}, FallbackValue='#888888'}" />
                                     </Ellipse.Fill>
                                 </Ellipse>
                                 <TextBlock Text="{Binding BotState}" FontSize="14" FontWeight="SemiBold"
@@ -113,7 +105,6 @@
                 </Border>
             </Grid>
 
-            <!-- ── Fila 2: Estadísticas de sesión ───────────────────────────── -->
             <Border Grid.Row="2" Style="{StaticResource Card}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -124,10 +115,9 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="SESIÓN" Style="{StaticResource LabelSec}"
+                    <TextBlock Text="SESION" Style="{StaticResource LabelSec}"
                                Grid.ColumnSpan="5" Margin="0,0,0,10" />
 
-                    <!-- Peleas -->
                     <StackPanel Grid.Column="0" Margin="0,14,0,0">
                         <TextBlock Text="Peleas" Style="{StaticResource LabelSec}" />
                         <TextBlock Text="{Binding FightsTotal}" Style="{StaticResource BigValue}" />
@@ -136,7 +126,6 @@
                         </TextBlock>
                     </StackPanel>
 
-                    <!-- Recursos -->
                     <StackPanel Grid.Column="1" Margin="0,14,0,0">
                         <TextBlock Text="Recursos" Style="{StaticResource LabelSec}" />
                         <TextBlock Text="{Binding GatherTotal}" Style="{StaticResource BigValue}" />
@@ -145,21 +134,18 @@
                         </TextBlock>
                     </StackPanel>
 
-                    <!-- Kamas -->
                     <StackPanel Grid.Column="2" Margin="0,14,0,0">
                         <TextBlock Text="Kamas delta" Style="{StaticResource LabelSec}" />
                         <TextBlock Text="{Binding KamasDelta}" Style="{StaticResource BigValue}"
                                    Foreground="#FFFFCC44" />
                     </StackPanel>
 
-                    <!-- XP -->
                     <StackPanel Grid.Column="3" Margin="0,14,0,0">
                         <TextBlock Text="XP delta" Style="{StaticResource LabelSec}" />
                         <TextBlock Text="{Binding XpDelta}" Style="{StaticResource BigValue}"
                                    Foreground="#FF44FF88" />
                     </StackPanel>
 
-                    <!-- Uptime -->
                     <StackPanel Grid.Column="4" Margin="0,14,0,0">
                         <TextBlock Text="Uptime" Style="{StaticResource LabelSec}" />
                         <TextBlock Text="{Binding Uptime}" Style="{StaticResource BigValue}"
@@ -168,7 +154,6 @@
                 </Grid>
             </Border>
 
-            <!-- ── Fila 3: Mini-log reciente (últimas 8 líneas) ──────────────── -->
             <Border Grid.Row="4" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="LOG RECIENTE" Style="{StaticResource LabelSec}" Margin="0,0,0,8" />
@@ -178,9 +163,9 @@
                                 <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11"
                                            Foreground="{StaticResource TextSecBrush}"
                                            Margin="0,1">
-                                    <Run Text="{Binding FormattedTime}" Foreground="{StaticResource TextDimBrush}" />
+                                    <Run Text="{Binding FormattedTime, Mode=OneWay}" Foreground="{StaticResource TextDimBrush}" />
                                     <Run Text=" " />
-                                    <Run Text="{Binding Message}" />
+                                    <Run Text="{Binding Message, Mode=OneWay}" />
                                 </TextBlock>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

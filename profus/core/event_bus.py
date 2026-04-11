@@ -87,7 +87,9 @@ class EventBus:
 
         for handler in handlers + all_handlers:
             try:
-                await handler(event)
+                result = handler(event)
+                if asyncio.iscoroutine(result):
+                    await result
             except Exception:
                 logger.exception(
                     "EventBus: handler %s falló para evento %s",

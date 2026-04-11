@@ -9,6 +9,7 @@
     <conv:BoolToColorConverter      x:Key="BoolToColor" />
     <conv:BoolToTextConverter       x:Key="BoolToText" />
     <conv:NullToBoolConverter       x:Key="NullToBool" />
+    <conv:StringToColorConverter    x:Key="StringToColor" />
 
     <!-- ── Paleta oscura ───────────────────────────────────────────────── -->
     <Color x:Key="BgDeepColor">#FF0E0E12</Color>

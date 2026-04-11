@@ -10,6 +10,7 @@ from profus.domain.events import (
     FighterMovedEvent,
     GridCalibrationFailedEvent,
     GridCalibratedEvent,
+    MapActorEvent,
     MapLoadedEvent,
 )
 
@@ -124,7 +125,7 @@ class TestOnMapLoaded:
 
     def test_map_loaded_clears_fighters(self):
         gp, _ = make_projector()
-        gp._fighters["99"] = FighterInfo("99", 1, 301, (100, 200), 200, True)
+        gp._fighters["99"] = FighterInfo("99", 1, "player", 301, (100, 200), 200, True)
         gp.on_map_loaded(MapLoadedEvent(map_id=999))
         assert len(gp._fighters) == 0
 
@@ -132,7 +133,7 @@ class TestOnMapLoaded:
 class TestFighterMoved:
     def test_fighter_moved_updates_cell(self):
         gp, _ = make_projector()
-        gp._fighters["99"] = FighterInfo("99", 1, 301, (100, 200), 200, True)
+        gp._fighters["99"] = FighterInfo("99", 1, "player", 301, (100, 200), 200, True)
         gp.on_fighter_moved(FighterMovedEvent(actor_id="99", cell_id=305))
         assert gp._fighters["99"].cell_id == 305
 
@@ -186,7 +187,7 @@ class TestLiveMapSnapshot:
         ), emit)
         gp._iso_detector = None
         gp._current_map_id = 673
-        gp._fighters["99"] = FighterInfo("99", 1, 301, (100, 200), 200, True)
+        gp._fighters["99"] = FighterInfo("99", 1, "player", 301, (100, 200), 200, True)
         gp._last_snapshot_ts = 0  # Forzar emisión
 
         await gp.emit_livemap_snapshot()
@@ -196,3 +197,93 @@ class TestLiveMapSnapshot:
         assert snap.type == "grid.livemap_snapshot"
         assert snap.map_id == 673
         assert len(snap.fighters) == 1
+        assert snap.fighters[0]["entity_kind"] == "player"
+
+    async def test_emit_livemap_snapshot_includes_manual_calibration_metadata(self):
+        emitted = []
+
+        async def emit(event):
+            emitted.append(event)
+
+        gp = GridProjector(GridConfig(
+            slopes={"col_x": -10.0, "col_y": 5.0, "row_x": 10.0, "row_y": 5.0},
+            map_origins=[(500, 300)],
+        ), emit)
+        gp._iso_detector = None
+        gp._current_map_id = 673
+        gp.set_monitor_region({"left": 100, "top": 50, "width": 1000, "height": 700})
+        gp.add_screen_warp_sample(673, 0, 120, 80)
+        gp.add_screen_warp_sample(673, 1, 160, 100)
+        gp.add_screen_warp_sample(673, 15, 150, 140)
+        gp._last_snapshot_ts = 0
+
+        await gp.emit_livemap_snapshot()
+
+        snap = emitted[0]
+        assert snap.calibration_method == "affine"
+        assert snap.calibration_sample_count == 3
+        assert list(snap.calibration_sample_cells) == [0, 1, 15]
+
+
+class TestMapActorLifecycle:
+    def test_on_map_actor_negative_cell_unregisters_actor(self):
+        gp, _ = make_projector()
+        gp.register_map_actor("22240", {"actor_id": "22240", "entity_kind": "player", "cell_id": 45})
+        gp.register_fighter("22240", team=2, cell_id=45, entity_kind="player")
+
+        gp.on_map_actor(MapActorEvent(actor_id="22240", entity_kind="other", cell_id=-1, operation="+"))
+
+        assert "22240" not in gp._map_actors
+        assert "22240" not in gp._fighters
+
+    def test_on_map_actor_same_actor_overwrites_cell(self):
+        gp, _ = make_projector()
+        gp.on_map_actor(MapActorEvent(actor_id="22240", entity_kind="player", cell_id=45, operation="+"))
+        gp.on_map_actor(MapActorEvent(actor_id="22240", entity_kind="player", cell_id=109, operation="+"))
+
+        assert gp._map_actors["22240"]["cell_id"] == 109
+
+
+class TestManualScreenCalibration:
+    def test_affine_samples_override_linear_projection(self):
+        gp, _ = make_projector()
+        gp._current_map_id = 500
+        gp.set_monitor_region({"left": 10, "top": 20, "width": 1000, "height": 800})
+        gp.add_screen_warp_sample(500, 0, 110, 220)
+        gp.add_screen_warp_sample(500, 1, 150, 240)
+        gp.add_screen_warp_sample(500, 15, 130, 260)
+
+        assert gp.calibration_info(500).method == "affine"
+        projected = gp.cell_to_screen(1)
+        assert projected == (150, 240)
+
+    def test_quadratic_calibration_selected_with_six_samples(self):
+        gp, _ = make_projector()
+        gp._current_map_id = 700
+        gp.set_monitor_region({"left": 0, "top": 0, "width": 1200, "height": 900})
+        samples = [
+            (0, 100, 100),
+            (1, 141, 109),
+            (15, 123, 146),
+            (16, 165, 161),
+            (30, 148, 193),
+            (31, 191, 212),
+        ]
+        for cell_id, sx, sy in samples:
+            gp.add_screen_warp_sample(700, cell_id, sx, sy)
+
+        assert gp.calibration_info(700).method in {"affine", "quadratic"}
+        assert gp.calibration_info(700).sample_count == 6
+
+    def test_clear_screen_warp_samples_resets_manual_model(self):
+        gp, _ = make_projector()
+        gp._current_map_id = 800
+        gp.set_monitor_region({"left": 0, "top": 0, "width": 1000, "height": 800})
+        gp.add_screen_warp_sample(800, 0, 100, 100)
+        gp.add_screen_warp_sample(800, 15, 140, 120)
+        gp.add_screen_warp_sample(800, 30, 180, 140)
+
+        gp.clear_screen_warp_samples(800)
+
+        assert gp.calibration_info(800).method == ""
+        assert gp.calibration_info(800).sample_count == 0

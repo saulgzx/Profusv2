@@ -194,14 +194,14 @@ class TestActorStats:
         new_s = apply(s, ActorStatsEvent(actor_id="12345", hp=450, pa=6, pm=3, cell_id=185))
         assert new_s.combat.my_cell == 185
 
-    def test_actor_stats_does_not_change_my_cell_if_already_set(self):
+    def test_actor_stats_always_updates_my_cell(self):
+        # GTM llega cada turno con la posición actual del actor → my_cell debe actualizarse siempre
         s = RuntimeState(
             bot=BotState(actor_id="12345"),
             combat=CombatState(in_combat=True, my_cell=185),
         )
         new_s = apply(s, ActorStatsEvent(actor_id="12345", hp=450, pa=6, pm=3, cell_id=200))
-        # my_cell no se sobreescribe (ya estaba seteado)
-        assert new_s.combat.my_cell == 185
+        assert new_s.combat.my_cell == 200
 
     def test_actor_stats_updates_char_pa_pm_for_own_actor(self):
         s = RuntimeState(

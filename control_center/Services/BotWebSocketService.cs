@@ -60,7 +60,7 @@ public sealed class BotWebSocketService : IDisposable
             SetState(ConnectionState.Connected);
 
             // Suscribir a todos los streams
-            await SendRawAsync("""{"type":"subscribe","streams":["snapshot","log","livemap"]}""");
+            await SendRawAsync("""{"type":"subscribe","streams":["snapshots","log","livemap"]}""");
 
             // Arrancar loop de recepción en background
             _ = Task.Run(() => ReceiveLoopAsync(_cts.Token), _cts.Token);
@@ -87,7 +87,7 @@ public sealed class BotWebSocketService : IDisposable
 
     public async Task SendCommandAsync(string command, Dictionary<string, object>? payload = null)
     {
-        var msg = new BotCommand { Command = command, Payload = payload };
+        var msg = new BotCommand { Command = command, Params = payload };
         var json = JsonSerializer.Serialize(msg, _jsonOpts);
         await SendRawAsync(json);
     }

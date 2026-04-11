@@ -18,10 +18,11 @@
 
             <!-- ── Perfil activo ────────────────────────────────────────── -->
             <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
-                <StackPanel Spacing="10">
+                <StackPanel>
                     <TextBlock Text="PERFIL DE COMBATE" Style="{StaticResource LabelSec}" />
                     <ComboBox ItemsSource="{Binding AvailableProfiles}"
-                              SelectedItem="{Binding SelectedProfile}" />
+                              SelectedItem="{Binding SelectedProfile}"
+                              Foreground="Black" />
                     <Button Content="Aplicar configuración" Style="{StaticResource BtnAccent}"
                             Command="{Binding ApplyCombatConfigCommand}" />
                     <Button Content="Forzar fin de turno" Style="{StaticResource BtnDanger}"
@@ -31,28 +32,52 @@
 
             <!-- ── Estado del turno actual ─────────────────────────────── -->
             <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Card}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="TURNO ACTUAL" Style="{StaticResource LabelSec}" />
+                <StackPanel>
+                    <TextBlock Text="TURNO ACTUAL" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
 
-                    <StackPanel Orientation="Horizontal" Spacing="20">
-                        <StackPanel>
-                            <TextBlock Text="PA" Style="{StaticResource LabelSec}" />
-                            <TextBlock Text="{Binding CurrentPa}" Style="{StaticResource BigValue}"
-                                       Foreground="{StaticResource AccentBrush}" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="PM" Style="{StaticResource LabelSec}" />
-                            <TextBlock Text="{Binding CurrentPm}" Style="{StaticResource BigValue}"
-                                       Foreground="#FF44FF88" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="Turno #" Style="{StaticResource LabelSec}" />
-                            <TextBlock Text="{Binding TurnNumber}" Style="{StaticResource BigValue}" />
-                        </StackPanel>
+                    <!-- Boxes: PA | PM | Turno -->
+                    <StackPanel Orientation="Horizontal">
+
+                        <!-- PA -->
+                        <Border Background="{StaticResource BgDeepBrush}" CornerRadius="6"
+                                Padding="14,10" Margin="0,0,8,0" MinWidth="72">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="PA" Style="{StaticResource LabelSec}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding CurrentPa}" FontSize="28" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{StaticResource AccentBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- PM -->
+                        <Border Background="{StaticResource BgDeepBrush}" CornerRadius="6"
+                                Padding="14,10" Margin="0,0,8,0" MinWidth="72">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="PM" Style="{StaticResource LabelSec}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding CurrentPm}" FontSize="28" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="#FF44FF88" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Turno -->
+                        <Border Background="{StaticResource BgDeepBrush}" CornerRadius="6"
+                                Padding="14,10" MinWidth="72">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="TURNO" Style="{StaticResource LabelSec}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding TurnNumber}" FontSize="28" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                    <!-- Estado combate -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0">
                             <Ellipse.Fill>
                                 <SolidColorBrush Color="{Binding InCombat, Converter={StaticResource BoolToColor},
                                     ConverterParameter='FF4444|888888'}" />
@@ -68,7 +93,7 @@
             <!-- ── Cooldowns de hechizos ────────────────────────────────── -->
             <Border Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="COOLDOWNS DE HECHIZOS (Sadida)"
+                    <TextBlock Text="COOLDOWNS DE HECHIZOS"
                                Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
                     <ItemsControl ItemsSource="{Binding SpellCooldowns}">
                         <ItemsControl.ItemsPanel>
@@ -78,31 +103,29 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource Card}" Margin="0,0,8,0" MinWidth="90">
+                                <Border Background="{StaticResource BgDeepBrush}" CornerRadius="6"
+                                        Margin="0,0,8,0" Padding="12,8" MinWidth="90">
                                     <StackPanel HorizontalAlignment="Center">
                                         <TextBlock Text="{Binding Name}" Style="{StaticResource LabelSec}"
                                                    HorizontalAlignment="Center" />
                                         <TextBlock HorizontalAlignment="Center" FontSize="11"
                                                    Foreground="{StaticResource TextDimBrush}">
                                             <Run Text="Tecla " />
-                                            <Run Text="{Binding Key}"
-                                                 Foreground="{StaticResource AccentBrush}" />
-                                            <Run Text=" ·" />
+                                            <Run Text="{Binding Key}" Foreground="{StaticResource AccentBrush}" />
+                                            <Run Text=" · " />
                                             <Run Text="{Binding PaCost}" />
                                             <Run Text="PA" />
                                         </TextBlock>
                                         <TextBlock HorizontalAlignment="Center" Margin="0,6,0,0"
-                                                   FontSize="18" FontWeight="Bold">
+                                                   FontSize="22" FontWeight="Bold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding OnCooldown}" Value="True">
-                                                            <Setter Property="Foreground"
-                                                                    Value="{StaticResource WarningBrush}" />
+                                                            <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding OnCooldown}" Value="False">
-                                                            <Setter Property="Foreground"
-                                                                    Value="{StaticResource SuccessBrush}" />
+                                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -110,8 +133,7 @@
                                             <Run Text="{Binding Cooldown}" />
                                         </TextBlock>
                                         <TextBlock HorizontalAlignment="Center" FontSize="10"
-                                                   Foreground="{StaticResource TextDimBrush}"
-                                                   Text="turnos" />
+                                                   Foreground="{StaticResource TextDimBrush}" Text="turnos" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -121,15 +143,16 @@
             </Border>
 
             <!-- ── Filtro de mobs ────────────────────────────────────────── -->
-            <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource Card}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="FILTRO DE MOBS" Style="{StaticResource LabelSec}" />
-
+            <Border Grid.Row="4" Grid.ColumnSpan="3" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="FILTRO DE MOBS" Style="{StaticResource LabelSec}" Margin="0,0,0,8" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="16" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="2*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Mín. monstruos" Style="{StaticResource LabelSec}" />
@@ -139,23 +162,11 @@
                             <TextBlock Text="Máx. monstruos" Style="{StaticResource LabelSec}" />
                             <TextBox Text="{Binding MaxMonsters}" />
                         </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Blacklist IDs (separados por coma)" Style="{StaticResource LabelSec}" />
+                            <TextBox Text="{Binding BlacklistInput}" />
+                        </StackPanel>
                     </Grid>
-
-                    <TextBlock Text="Blacklist IDs (separados por coma)" Style="{StaticResource LabelSec}" />
-                    <TextBox Text="{Binding BlacklistInput}" />
-                </StackPanel>
-            </Border>
-
-            <!-- ── Opciones de seguridad ─────────────────────────────────── -->
-            <Border Grid.Row="4" Grid.Column="2" Style="{StaticResource Card}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="THRESHOLDS DE COMBATE" Style="{StaticResource LabelSec}" />
-
-                    <TextBlock Style="{StaticResource LabelSec}" Text="HP huida (%)" />
-                    <TextBox Text="{Binding HpFleeThreshold}" />
-
-                    <TextBlock Style="{StaticResource LabelSec}" Text="Timeout combate (s)" Margin="0,4,0,0" />
-                    <TextBox Text="{Binding CombatTimeoutS}" />
                 </StackPanel>
             </Border>
         </Grid>

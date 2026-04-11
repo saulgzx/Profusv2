@@ -20,7 +20,6 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        // Detener WebSocket limpiamente al cerrar
         var ws = Services.GetService<BotWebSocketService>();
         ws?.Dispose();
         base.OnExit(e);
@@ -28,17 +27,17 @@ public partial class App : Application
 
     private static void ConfigureServices(IServiceCollection services)
     {
-        // Servicios singleton
         services.AddSingleton<BotWebSocketService>();
         services.AddSingleton<ConfigService>();
 
-        // ViewModels singleton (compartidos entre vistas)
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<LiveMapViewModel>();
+        services.AddSingleton<SnifferViewModel>();
         services.AddSingleton<LogsViewModel>();
         services.AddSingleton<RoutesViewModel>();
         services.AddSingleton<CombatViewModel>();
+        services.AddSingleton<DatabaseViewModel>();
         services.AddSingleton<SettingsViewModel>();
     }
 }

@@ -1,0 +1,195 @@
+<UserControl x:Class="ControlCenter.Views.DatabaseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource BgDeepBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="42" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
+                <TextBlock VerticalAlignment="Center" FontSize="12"
+                           Foreground="{StaticResource TextSecBrush}" Margin="0,0,16,0">
+                    <Run Text="Players: " Foreground="{StaticResource TextDimBrush}" />
+                    <Run Text="{Binding PlayerCount}" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" />
+                    <Run Text="   Mobs: " Foreground="{StaticResource TextDimBrush}" />
+                    <Run Text="{Binding MobCount}" Foreground="#FF4444" FontWeight="Bold" />
+                    <Run Text="   NPCs: " Foreground="{StaticResource TextDimBrush}" />
+                    <Run Text="{Binding NpcCount}" Foreground="#FFCC44" FontWeight="Bold" />
+                </TextBlock>
+
+                <Separator Width="1" Height="20" Margin="0,0,8,0" />
+
+                <TextBlock Text="{Binding LastUpdate, StringFormat='Actualizado: {0}'}"
+                           Foreground="{StaticResource TextDimBrush}" FontSize="11"
+                           VerticalAlignment="Center" Margin="0,0,16,0" />
+
+                <TextBlock Text="{Binding DatabaseStatus}"
+                           Foreground="{StaticResource TextDimBrush}" FontSize="11"
+                           VerticalAlignment="Center" Margin="0,0,16,0" />
+
+                <Button Content="Recargar BD" Style="{StaticResource BtnBase}"
+                        Command="{Binding ReloadManualDatabaseCommand}" Padding="10,4"
+                        Margin="0,0,8,0" />
+
+                <Button Content="Limpiar todo" Style="{StaticResource BtnDanger}"
+                        Command="{Binding ClearAllCommand}" Padding="10,4" />
+            </StackPanel>
+        </Border>
+
+        <TabControl Grid.Row="1" Background="{StaticResource BgDeepBrush}" BorderThickness="0">
+            <TabItem Header="Players">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Margin="12,8">
+                        <TextBlock Text="Actor ID" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Text="{Binding ManualPlayerActorId, UpdateSourceTrigger=PropertyChanged}" Width="90" Margin="0,0,8,0" />
+                        <TextBlock Text="Nombre" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Text="{Binding ManualPlayerName, UpdateSourceTrigger=PropertyChanged}" Width="180" Margin="0,0,8,0" />
+                        <CheckBox Content="Activo" IsChecked="{Binding ManualPlayerEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Content="Guardar en base" Style="{StaticResource BtnAccent}"
+                                Command="{Binding SavePlayerDatabaseEntryCommand}" Padding="8,3" Margin="0,0,8,0" />
+                        <Button Content="Quitar de base" Style="{StaticResource BtnBase}"
+                                Command="{Binding RemovePlayerDatabaseEntryCommand}" CommandParameter="{Binding ManualPlayerActorId}"
+                                Padding="8,3" Margin="0,0,8,0" />
+                        <Button Content="Limpiar" Style="{StaticResource BtnBase}"
+                                Command="{Binding ClearPlayersCommand}" Padding="8,3" />
+                    </WrapPanel>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Players}"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserSortColumns="True" CanUserResizeColumns="True"
+                              GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              Background="Transparent" RowBackground="#FF0E1520"
+                              AlternatingRowBackground="#FF111822" BorderThickness="0"
+                              FontSize="12" ColumnHeaderHeight="24" RowHeight="22">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Actor ID" Binding="{Binding ActorId}" Width="100" />
+                            <DataGridTextColumn Header="Nombre" Binding="{Binding Name}" Width="180" />
+                            <DataGridCheckBoxColumn Header="Act." Binding="{Binding Enabled}" Width="55" />
+                            <DataGridTextColumn Header="Celda" Binding="{Binding Cell}" Width="70" />
+                            <DataGridTextColumn Header="Mapa ID" Binding="{Binding MapId}" Width="90" />
+                            <DataGridTextColumn Header="Visto" Binding="{Binding LastSeen}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Mobs">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Margin="12,8">
+                        <TextBlock Text="Template ID" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Text="{Binding ManualMobTemplateId, UpdateSourceTrigger=PropertyChanged}" Width="90" Margin="0,0,8,0" />
+                        <TextBlock Text="Nombre" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Text="{Binding ManualMobName, UpdateSourceTrigger=PropertyChanged}" Width="180" Margin="0,0,8,0" />
+                        <Button Content="Guardar en base" Style="{StaticResource BtnAccent}"
+                                Command="{Binding SaveMobDatabaseEntryCommand}" Padding="8,3" Margin="0,0,8,0" />
+                        <Button Content="Quitar de base" Style="{StaticResource BtnBase}"
+                                Command="{Binding RemoveMobDatabaseEntryCommand}" CommandParameter="{Binding ManualMobTemplateId}"
+                                Padding="8,3" Margin="0,0,8,0" />
+                        <Button Content="Limpiar" Style="{StaticResource BtnBase}"
+                                Command="{Binding ClearMobsCommand}" Padding="8,3" />
+                    </WrapPanel>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Mobs}"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserSortColumns="True" CanUserResizeColumns="True"
+                              GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              Background="Transparent" RowBackground="#FF0E1520"
+                              AlternatingRowBackground="#FF111822" BorderThickness="0"
+                              FontSize="12" ColumnHeaderHeight="24" RowHeight="22">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Actor ID" Binding="{Binding ActorId}" Width="90" />
+                            <DataGridTextColumn Header="Nombre" Binding="{Binding DisplayName}" Width="150" />
+                            <DataGridTextColumn Header="Template IDs" Binding="{Binding TemplateIds}" Width="160" />
+                            <DataGridTextColumn Header="Niveles" Binding="{Binding Levels}" Width="120" />
+                            <DataGridTextColumn Header="Lvl Total" Binding="{Binding TotalLevel}" Width="80" />
+                            <DataGridTextColumn Header="Cant." Binding="{Binding Count}" Width="55" />
+                            <DataGridTextColumn Header="Celda" Binding="{Binding Cell}" Width="60" />
+                            <DataGridTextColumn Header="Mapa ID" Binding="{Binding MapId}" Width="80" />
+                            <DataGridTextColumn Header="Visto" Binding="{Binding LastSeen}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="NPCs">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="12,8">
+                        <Button Content="Limpiar" Style="{StaticResource BtnBase}"
+                                Command="{Binding ClearNpcsCommand}" Padding="8,3" />
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Npcs}"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserSortColumns="True" CanUserResizeColumns="True"
+                              GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              Background="Transparent" RowBackground="#FF0E1520"
+                              AlternatingRowBackground="#FF111822" BorderThickness="0"
+                              FontSize="12" ColumnHeaderHeight="24" RowHeight="22">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Actor ID" Binding="{Binding ActorId}" Width="90" />
+                            <DataGridTextColumn Header="Nombre" Binding="{Binding Name}" Width="160" />
+                            <DataGridTextColumn Header="Extras" Binding="{Binding Extras}" Width="200" />
+                            <DataGridTextColumn Header="Celda" Binding="{Binding Cell}" Width="60" />
+                            <DataGridTextColumn Header="Mapa ID" Binding="{Binding MapId}" Width="80" />
+                            <DataGridTextColumn Header="Visto" Binding="{Binding LastSeen}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="BD Manual">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Header="Mobs por Template ID" Grid.Column="0" Padding="8">
+                        <DataGrid ItemsSource="{Binding ManualMobs}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Template ID" Binding="{Binding TemplateId}" Width="120" />
+                                <DataGridTextColumn Header="Nombre" Binding="{Binding Name}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </GroupBox>
+
+                    <GroupBox Header="Players por Actor ID" Grid.Column="2" Padding="8">
+                        <DataGrid ItemsSource="{Binding ManualPlayers}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Actor ID" Binding="{Binding ActorId}" Width="120" />
+                                <DataGridTextColumn Header="Nombre" Binding="{Binding Name}" Width="*" />
+                                <DataGridCheckBoxColumn Header="Act." Binding="{Binding Enabled}" Width="70" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

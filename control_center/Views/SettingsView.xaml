@@ -7,8 +7,6 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="16" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="16" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -17,66 +15,49 @@
             </Grid.ColumnDefinitions>
 
             <!-- ── Conexión WS ──────────────────────────────────────────── -->
-            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="CONEXIÓN WEBSOCKET" Style="{StaticResource LabelSec}" />
+            <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="CONEXIÓN WEBSOCKET" Style="{StaticResource LabelSec}" />
 
-                    <TextBlock Text="Host" Style="{StaticResource LabelSec}" />
-                    <TextBox Text="{Binding Host}" />
+                        <TextBlock Text="Host" Style="{StaticResource LabelSec}" />
+                        <TextBox Text="{Binding Host}" />
 
-                    <TextBlock Text="Puerto" Style="{StaticResource LabelSec}" />
-                    <TextBox Text="{Binding Port}" />
+                        <TextBlock Text="Puerto" Style="{StaticResource LabelSec}" />
+                        <TextBox Text="{Binding Port}" />
 
-                    <TextBlock Text="Token (opcional)" Style="{StaticResource LabelSec}" />
-                    <PasswordBox x:Name="TokenBox" />
+                        <TextBlock Text="Token (opcional)" Style="{StaticResource LabelSec}" />
+                        <PasswordBox x:Name="TokenBox" />
 
-                    <CheckBox Content="Conectar automáticamente al iniciar"
-                              IsChecked="{Binding AutoConnect}" />
-
-                    <Separator />
-
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding ConnectionStatus}"
-                                   Foreground="{Binding ConnectionColor}"
-                                   VerticalAlignment="Center" FontSize="12" />
+                        <CheckBox Content="Conectar automáticamente al iniciar"
+                                  IsChecked="{Binding AutoConnect}" Margin="0,6,0,0" />
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Conectar" Style="{StaticResource BtnAccent}"
-                                Command="{Binding ConnectCommand}" />
-                        <Button Content="Desconectar" Style="{StaticResource BtnBase}"
-                                Command="{Binding DisconnectCommand}"
-                                IsEnabled="{Binding IsConnected}" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="{Binding ConnectionStatus}"
+                                       Foreground="{Binding ConnectionColor}"
+                                       VerticalAlignment="Center" FontSize="12" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Conectar" Style="{StaticResource BtnAccent}"
+                                    Command="{Binding ConnectCommand}" />
+                            <Button Content="Desconectar" Style="{StaticResource BtnBase}"
+                                    Command="{Binding DisconnectCommand}"
+                                    IsEnabled="{Binding IsConnected}" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </Grid>
             </Border>
 
-            <!-- ── Thresholds ────────────────────────────────────────────── -->
-            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Card}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="THRESHOLDS DEL BOT" Style="{StaticResource LabelSec}" />
-
-                    <TextBlock Text="Pods disparo banco (%)" Style="{StaticResource LabelSec}" />
-                    <TextBox Text="{Binding PodsTriggerPct}" />
-
-                    <TextBlock Text="HP huida (%)" Style="{StaticResource LabelSec}" />
-                    <TextBox Text="{Binding HpFleePct}" />
-
-                    <TextBlock Text="Timeout combate (s)" Style="{StaticResource LabelSec}" />
-                    <TextBox Text="{Binding CombatTimeoutS}" />
-
-                    <TextBlock Text="Timeout navegación (s)" Style="{StaticResource LabelSec}" />
-                    <TextBox Text="{Binding NavTimeoutS}" />
-
-                    <Button Content="Guardar y enviar al bot" Style="{StaticResource BtnAccent}"
-                            Command="{Binding SaveBotConfigCommand}"
-                            IsEnabled="{Binding IsConnected}" />
-                </StackPanel>
-            </Border>
-
-            <!-- ── Juego ─────────────────────────────────────────────────── -->
+            <!-- ── Ventana del juego ─────────────────────────────────────── -->
             <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource Card}">
-                <StackPanel Spacing="8">
+                <StackPanel>
                     <TextBlock Text="VENTANA DEL JUEGO" Style="{StaticResource LabelSec}" />
 
                     <TextBlock Text="Título de ventana" Style="{StaticResource LabelSec}" />
@@ -87,9 +68,9 @@
                 </StackPanel>
             </Border>
 
-            <!-- ── UI ───────────────────────────────────────────────────── -->
+            <!-- ── Preferencias UI ──────────────────────────────────────── -->
             <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}">
-                <StackPanel Spacing="8">
+                <StackPanel>
                     <TextBlock Text="PREFERENCIAS DE UI" Style="{StaticResource LabelSec}" />
 
                     <TextBlock Text="Máx. líneas de log en memoria" Style="{StaticResource LabelSec}" />

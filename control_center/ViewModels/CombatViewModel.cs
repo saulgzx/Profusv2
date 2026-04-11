@@ -1,7 +1,9 @@
+using ControlCenter.Models;
 using ControlCenter.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace ControlCenter.ViewModels;
 
@@ -47,6 +49,30 @@ public partial class CombatViewModel : ObservableObject
         SpellCooldowns.Add(new SpellCooldownVm { SpellId = 197, Name = "Potencia",   Key = "3", PaCost = 3 });
         SpellCooldowns.Add(new SpellCooldownVm { SpellId = 189, Name = "Sacrificada",Key = "4", PaCost = 2 });
         SpellCooldowns.Add(new SpellCooldownVm { SpellId = 183, Name = "Zarza",      Key = "5", PaCost = 3 });
+
+        // Suscribir a snapshots para actualizar estado de combate en tiempo real
+        _ws.SnapshotReceived += OnSnapshotReceived;
+    }
+
+    private void OnSnapshotReceived(RuntimeSnapshot snap)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            InCombat    = snap.InCombat;
+            MyTurn      = snap.MyTurn;
+            CurrentPa   = snap.Pa;
+            CurrentPm   = snap.Pm;
+            TurnNumber  = snap.TurnNumber;
+
+            // Actualizar cooldowns de hechizos
+            if (snap.SpellCooldowns is not null)
+            {
+                foreach (var spell in SpellCooldowns)
+                {
+                    spell.Cooldown = snap.SpellCooldowns.TryGetValue(spell.SpellId.ToString(), out var cd) ? cd : 0;
+                }
+            }
+        });
     }
 
     // ── Comandos ──────────────────────────────────────────────────────────

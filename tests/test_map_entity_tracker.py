@@ -84,6 +84,22 @@ class TestOnMapActor:
         removed = [e for e in emitted if e.type == "map.mob_group_removed"]
         assert len(removed) == 1
 
+    async def test_negative_cell_removes_mob_group(self):
+        tracker, emitted = make_tracker()
+        tracker._mob_groups["mob_1"] = MobGroup(
+            actor_id="mob_1", cell_id=301, screen_xy=(),
+            template_ids=(207,), mob_signature="207",
+            total_monsters=2, total_level=30,
+        )
+
+        event = MapActorEvent(actor_id="mob_1", entity_kind="mob_group", cell_id=-1, operation="+")
+        tracker.on_map_actor(event)
+        await asyncio.sleep(0.01)
+
+        assert "mob_1" not in tracker._mob_groups
+        removed = [e for e in emitted if e.type == "map.mob_group_removed"]
+        assert len(removed) == 1
+
     async def test_fight_marker_emits_event(self):
         tracker, emitted = make_tracker()
         event = MapActorEvent(

@@ -17,6 +17,7 @@ public partial class MainViewModel : ObservableObject
     private readonly DashboardViewModel _dashboard;
     private readonly LogsViewModel _logs;
     private readonly LiveMapViewModel _liveMap;
+    private readonly DatabaseViewModel _database;
 
     // ── Estado de conexión ─────────────────────────────────────────────────
     [ObservableProperty] private string _connectionLabel = "● Desconectado";
@@ -35,7 +36,8 @@ public partial class MainViewModel : ObservableObject
         SettingsViewModel settings,
         DashboardViewModel dashboard,
         LogsViewModel logs,
-        LiveMapViewModel liveMap)
+        LiveMapViewModel liveMap,
+        DatabaseViewModel database)
     {
         _ws = ws;
         _cfg = cfg;
@@ -43,6 +45,7 @@ public partial class MainViewModel : ObservableObject
         _dashboard = dashboard;
         _logs = logs;
         _liveMap = liveMap;
+        _database = database;
 
         _ws.ConnectionStateChanged += OnConnectionStateChanged;
         _ws.SnapshotReceived += snap =>
@@ -51,13 +54,19 @@ public partial class MainViewModel : ObservableObject
             {
                 BotStatus = snap.BotState.ToUpperInvariant();
                 ActiveRoute = snap.BotMode;
-                BotStateColor = _dashboard.StateColor;
+                _liveMap.SetActorId(snap.ActorId);
+                _liveMap.SetMapId(snap.MapId);
                 _dashboard.ApplySnapshot(snap);
+                BotStateColor = _dashboard.StateColor;
             });
         };
         _ws.LiveMapReceived += live =>
         {
-            Application.Current.Dispatcher.Invoke(() => _liveMap.ApplySnapshot(live));
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                _liveMap.ApplySnapshot(live);
+                _database.ApplySnapshot(live);
+            });
         };
         _ws.LogReceived += line =>
         {
@@ -85,13 +94,13 @@ public partial class MainViewModel : ObservableObject
     private async Task DisconnectAsync() => await _ws.DisconnectAsync();
 
     [RelayCommand]
-    private async Task PauseAsync()   => await _ws.SendCommandAsync("pause");
+    private async Task PauseAsync()   => await _ws.SendCommandAsync("bot.pause");
 
     [RelayCommand]
-    private async Task ResumeAsync()  => await _ws.SendCommandAsync("resume");
+    private async Task ResumeAsync()  => await _ws.SendCommandAsync("bot.resume");
 
     [RelayCommand]
-    private async Task StopAsync()    => await _ws.SendCommandAsync("stop");
+    private async Task StopAsync()    => await _ws.SendCommandAsync("bot.stop");
 
     // ── Handlers ──────────────────────────────────────────────────────────
 

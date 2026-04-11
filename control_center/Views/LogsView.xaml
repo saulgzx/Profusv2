@@ -24,7 +24,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Niveles -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
                     <CheckBox Content="DEBUG"   IsChecked="{Binding ShowDebug}"
                               Foreground="{StaticResource TextDimBrush}" />
                     <CheckBox Content="INFO"    IsChecked="{Binding ShowInfo}" />
@@ -70,15 +70,15 @@
                 <DataTemplate>
                     <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="11"
                                TextWrapping="Wrap">
-                        <Run Text="{Binding FormattedTime}"
+                        <Run Text="{Binding FormattedTime, Mode=OneWay}"
                              Foreground="{StaticResource TextDimBrush}" />
                         <Run Text=" " />
-                        <Run Text="{Binding Level}"
+                        <Run Text="{Binding Level, Mode=OneWay}"
                              Foreground="{Binding ParsedLevel, Converter={StaticResource LevelToColor}}" />
                         <Run Text=" [" Foreground="{StaticResource TextDimBrush}" />
-                        <Run Text="{Binding Tag}" Foreground="{StaticResource AccentBrush}" />
+                        <Run Text="{Binding Tag, Mode=OneWay}" Foreground="{StaticResource AccentBrush}" />
                         <Run Text="] " Foreground="{StaticResource TextDimBrush}" />
-                        <Run Text="{Binding Message}" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <Run Text="{Binding Message, Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}" />
                     </TextBlock>
                 </DataTemplate>
             </ListBox.ItemTemplate>
@@ -87,16 +87,17 @@
         <!-- ── Barra inferior ─────────────────────────────────────────────── -->
         <Border Grid.Row="2" Background="{StaticResource BgPanelBrush}"
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,0">
-            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="Limpiar" Style="{StaticResource BtnBase}"
                         Command="{Binding ClearLogsCommand}" />
                 <Button Content="Exportar .txt" Style="{StaticResource BtnBase}"
                         Command="{Binding ExportLogsCommand}" />
                 <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextDimBrush}" FontSize="11">
-                    <Run Text="{Binding FilteredLines.Count}" />
+                    <Run Text="{Binding FilteredLines.Count, Mode=OneWay}" />
                     <Run Text=" líneas" />
                 </TextBlock>
             </StackPanel>
         </Border>
     </Grid>
 </UserControl>
+

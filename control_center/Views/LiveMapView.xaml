@@ -3,167 +3,203 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Background="{StaticResource BgDeepBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="42" />   <!-- Toolbar -->
-            <RowDefinition Height="*" />    <!-- Canvas + panel lateral -->
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="4" />
+            <RowDefinition Height="180" MinHeight="80" MaxHeight="320" />
         </Grid.RowDefinitions>
 
-        <!-- ── Toolbar ──────────────────────────────────────────────────── -->
         <Border Grid.Row="0" Background="{StaticResource BgPanelBrush}"
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center" Spacing="8">
+            <StackPanel Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CalibrationStatus}"
+                               Foreground="{Binding CalibrationColor}"
+                               VerticalAlignment="Center" FontSize="12" />
+                    <TextBlock Text="{Binding CalibrationDetail}"
+                               Foreground="{StaticResource TextDimBrush}"
+                               VerticalAlignment="Center" FontSize="10" />
+                </StackPanel>
 
-                <!-- Estado calibración -->
-                <TextBlock Text="{Binding CalibrationStatus}"
-                           Foreground="{Binding CalibrationColor}"
-                           VerticalAlignment="Center" FontSize="12" />
+                <Separator Width="1" Height="20" Margin="8,0" />
 
-                <Separator Style="{StaticResource Separator}" Width="1" Height="20" />
+                <CheckBox Content="Grid" IsChecked="{Binding GridVisible}" Margin="0,0,8,0" />
+                <CheckBox Content="Luchadores" IsChecked="{Binding FightersVisible}" Margin="0,0,8,0" />
+                <CheckBox Content="Recursos" IsChecked="{Binding ResourcesVisible}" Margin="0,0,8,0" />
 
-                <!-- Toggle opciones de visualización -->
-                <CheckBox Content="Grid" IsChecked="{Binding GridVisible}" />
-                <CheckBox Content="Luchadores" IsChecked="{Binding FightersVisible}" />
-                <CheckBox Content="Recursos" IsChecked="{Binding ResourcesVisible}" />
+                <Separator Width="1" Height="20" Margin="8,0" />
 
-                <Separator Style="{StaticResource Separator}" Width="1" Height="20" />
-
-                <!-- Zoom -->
-                <Button Content="🔍+" Style="{StaticResource BtnBase}"
-                        Command="{Binding ZoomInCommand}" Padding="8,4" />
+                <Button Content="+" Style="{StaticResource BtnBase}" Command="{Binding ZoomInCommand}" Padding="8,4" />
                 <TextBlock Text="{Binding ZoomLevel, StringFormat={}{0:P0}}"
-                           VerticalAlignment="Center" FontSize="11"
+                           VerticalAlignment="Center" FontSize="11" Margin="4,0"
                            Foreground="{StaticResource TextSecBrush}" />
-                <Button Content="🔍-" Style="{StaticResource BtnBase}"
-                        Command="{Binding ZoomOutCommand}" Padding="8,4" />
-                <Button Content="1:1" Style="{StaticResource BtnBase}"
-                        Command="{Binding ResetZoomCommand}" Padding="8,4" />
+                <Button Content="-" Style="{StaticResource BtnBase}" Command="{Binding ZoomOutCommand}" Padding="8,4" />
+                <Button Content="1:1" Style="{StaticResource BtnBase}" Command="{Binding ResetZoomCommand}" Padding="8,4" />
 
-                <Separator Style="{StaticResource Separator}" Width="1" Height="20" />
+                <Separator Width="1" Height="20" Margin="8,0" />
 
-                <!-- Mapa -->
                 <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextSecBrush}" FontSize="11">
-                    <Run Text="Mapa" />
                     <Run Text="{Binding MapLabel}" Foreground="{StaticResource TextPrimaryBrush}" />
                 </TextBlock>
             </StackPanel>
         </Border>
 
-        <!-- ── Contenido: Canvas + panel ────────────────────────────────── -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="220" />
             </Grid.ColumnDefinitions>
 
-            <!-- Canvas del mapa isométrico -->
             <Border Grid.Column="0" Margin="8"
-                    Background="#FF0A0A0E"
+                    Background="#FF080C14"
                     BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                     ClipToBounds="True">
-                <Canvas x:Name="MapCanvas" SizeChanged="MapCanvas_SizeChanged">
-
-                    <!-- Luchadores -->
-                    <ItemsControl ItemsSource="{Binding Fighters}"
-                                  Visibility="{Binding FightersVisible, Converter={StaticResource BoolToVisibility}}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid>
-                                    <Ellipse Width="14" Height="14"
-                                             Canvas.Left="{Binding DotLeft}"
-                                             Canvas.Top="{Binding DotTop}">
-                                        <Ellipse.Fill>
-                                            <SolidColorBrush Color="{Binding Color, FallbackValue='#888888'}" />
-                                        </Ellipse.Fill>
-                                    </Ellipse>
-                                    <TextBlock Text="{Binding Label}" FontSize="8"
-                                               Foreground="White" FontWeight="Bold"
-                                               Canvas.Left="{Binding DotLeft}"
-                                               Canvas.Top="{Binding DotTop}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Recursos -->
-                    <ItemsControl ItemsSource="{Binding Resources}"
-                                  Visibility="{Binding ResourcesVisible, Converter={StaticResource BoolToVisibility}}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Rectangle Width="10" Height="10"
-                                           Canvas.Left="{Binding DotLeft}"
-                                           Canvas.Top="{Binding DotTop}">
-                                    <Rectangle.Fill>
-                                        <SolidColorBrush Color="{Binding Color, FallbackValue='#44FF88'}" />
-                                    </Rectangle.Fill>
-                                </Rectangle>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                </Canvas>
+                <Canvas x:Name="MapCanvas"
+                        MouseLeftButtonDown="MapCanvas_MouseLeftButtonDown"
+                        SizeChanged="MapCanvas_SizeChanged" />
             </Border>
 
-            <!-- Panel lateral de entidades -->
             <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,8,8,8">
-                <StackPanel>
-                    <TextBlock Text="ENTIDADES" Style="{StaticResource LabelSec}" Margin="0,0,0,10" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="LUCHADORES" Style="{StaticResource LabelSec}" Margin="0,0,0,6" />
+                        <ListBox ItemsSource="{Binding Fighters}" MaxHeight="160" BorderThickness="0" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,1">
+                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,5,0">
+                                            <Ellipse.Fill>
+                                                <SolidColorBrush Color="{Binding Color, FallbackValue='#888888'}" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <TextBlock FontSize="11" Foreground="{StaticResource TextSecBrush}">
+                                            <Run Text="{Binding Label}" />
+                                            <Run Text=" c" Foreground="{StaticResource TextDimBrush}" />
+                                            <Run Text="{Binding CellId}" Foreground="{StaticResource TextDimBrush}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
 
-                    <TextBlock Text="Luchadores" Style="{StaticResource LabelSec}" Margin="0,0,0,4" />
-                    <ListBox ItemsSource="{Binding Fighters}" MaxHeight="180">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Ellipse Width="8" Height="8" VerticalAlignment="Center">
-                                        <Ellipse.Fill>
-                                            <SolidColorBrush Color="{Binding Color, FallbackValue='#888888'}" />
-                                        </Ellipse.Fill>
-                                    </Ellipse>
-                                    <TextBlock FontSize="11">
-                                        <Run Text="{Binding Label}" />
-                                        <Run Text=" celda " Foreground="{StaticResource TextDimBrush}" />
-                                        <Run Text="{Binding CellId}" />
-                                    </TextBlock>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                        <Separator Margin="0,6" />
 
-                    <Separator />
+                        <TextBlock Text="RECURSOS" Style="{StaticResource LabelSec}" Margin="0,0,0,6" />
+                        <ListBox ItemsSource="{Binding Resources}" MaxHeight="140" BorderThickness="0" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,1">
+                                        <Rectangle Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,5,0">
+                                            <Rectangle.Fill>
+                                                <SolidColorBrush Color="{Binding Color, FallbackValue='#44FF88'}" />
+                                            </Rectangle.Fill>
+                                        </Rectangle>
+                                        <TextBlock FontSize="11" Foreground="{StaticResource TextSecBrush}">
+                                            <Run Text="{Binding ResourceName}" />
+                                            <Run Text=" c" Foreground="{StaticResource TextDimBrush}" />
+                                            <Run Text="{Binding CellId}" Foreground="{StaticResource TextDimBrush}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
 
-                    <TextBlock Text="Recursos" Style="{StaticResource LabelSec}" Margin="0,0,0,4" />
-                    <ListBox ItemsSource="{Binding Resources}" MaxHeight="160">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Rectangle Width="8" Height="8" VerticalAlignment="Center">
-                                        <Rectangle.Fill>
-                                            <SolidColorBrush Color="{Binding Color, FallbackValue='#44FF88'}" />
-                                        </Rectangle.Fill>
-                                    </Rectangle>
-                                    <TextBlock FontSize="11">
-                                        <Run Text="{Binding ResourceName}" />
-                                        <Run Text=" ·c" Foreground="{StaticResource TextDimBrush}" />
-                                        <Run Text="{Binding CellId}" Foreground="{StaticResource TextDimBrush}" />
-                                    </TextBlock>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                        <Separator Margin="0,6" />
 
-                    <Separator />
-
-                    <Button Content="Guardar calibración" Style="{StaticResource BtnBase}"
-                            Command="{Binding SaveCalibrationCommand}"
-                            Margin="0,6,0,0" />
-                </StackPanel>
+                        <TextBlock Text="CALIBRACIÓN" Style="{StaticResource LabelSec}" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding SelectedCellLabel}" Foreground="{StaticResource TextSecBrush}" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock Text="Selecciona una celda en el canvas o una entidad GM, luego posiciona el mouse sobre el punto real del juego."
+                                   Foreground="{StaticResource TextDimBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <Button Content="⊕ Mover mouse a entidad"
+                                Style="{StaticResource BtnBase}"
+                                Command="{Binding MoveMouseToSelectedCommand}"
+                                Margin="0,8,0,0"
+                                ToolTip="Mueve el cursor a la posición en pantalla de la entidad seleccionada" />
+                        <Button Content="Capturar muestra"
+                                Style="{StaticResource BtnBase}"
+                                Command="{Binding CaptureCalibrationSampleCommand}"
+                                Margin="0,6,0,0" />
+                        <Button Content="Limpiar muestras"
+                                Style="{StaticResource BtnBase}"
+                                Command="{Binding ClearCalibrationSamplesCommand}"
+                                Margin="0,6,0,0" />
+                        <Button Content="Guardar origen"
+                                Style="{StaticResource BtnBase}"
+                                Command="{Binding SaveCalibrationCommand}"
+                                Margin="0,6,0,0" />
+                        <Separator Margin="0,8" />
+                        <Button Content="★ Aplicar a todos los mapas"
+                                Style="{StaticResource BtnBase}"
+                                Command="{Binding ApplyAsDefaultOriginCommand}"
+                                Margin="0,0,0,0"
+                                ToolTip="Usa la calibración de este mapa como origen predeterminado para todos los mapas sin calibración propia" />
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="2" Height="4" HorizontalAlignment="Stretch"
+                      Background="{StaticResource BorderBrush}" Cursor="SizeNS" />
+
+        <Grid Grid.Row="3" Background="{StaticResource BgPanelBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="24" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                <TextBlock Text="Entidades de mapa (GM)"
+                           FontSize="11" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextSecBrush}"
+                           VerticalAlignment="Center" Margin="12,0" />
+            </Border>
+
+            <DataGrid Grid.Row="1"
+                      ItemsSource="{Binding MapEntities}"
+                      SelectedItem="{Binding SelectedMapEntity, Mode=TwoWay}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserReorderColumns="True"
+                      CanUserResizeColumns="True"
+                      CanUserSortColumns="True"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      Background="Transparent"
+                      RowBackground="#FF0E1520"
+                      AlternatingRowBackground="#FF111822"
+                      BorderThickness="0"
+                      FontSize="11"
+                      ColumnHeaderHeight="22"
+                      RowHeight="20">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{StaticResource BgDeepBrush}" />
+                        <Setter Property="Foreground" Value="{StaticResource TextSecBrush}" />
+                        <Setter Property="FontSize" Value="10" />
+                        <Setter Property="Padding" Value="4,0" />
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="Foreground" Value="{StaticResource TextSecBrush}" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="4,0" />
+                    </Style>
+                </DataGrid.CellStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Op" Binding="{Binding Operation}" Width="28" />
+                    <DataGridTextColumn Header="Actor ID" Binding="{Binding ActorId}" Width="65" />
+                    <DataGridTextColumn Header="Cell" Binding="{Binding CellId}" Width="42" />
+                    <DataGridTextColumn Header="Grid XY" Binding="{Binding GridXy}" Width="60" />
+                    <DataGridTextColumn Header="Kind" Binding="{Binding EntityKind}" Width="80" />
+                    <DataGridTextColumn Header="Template IDs" Binding="{Binding TemplateIds}" Width="130" />
+                    <DataGridTextColumn Header="Mobs" Binding="{Binding TotalMonsters}" Width="45" />
+                    <DataGridTextColumn Header="Levels" Binding="{Binding Levels}" Width="90" />
+                    <DataGridTextColumn Header="Total Lvl" Binding="{Binding TotalLevel}" Width="60" />
+                    <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="30" />
+                    <DataGridTextColumn Header="Extra" Binding="{Binding Extras}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
         </Grid>
     </Grid>
 </UserControl>

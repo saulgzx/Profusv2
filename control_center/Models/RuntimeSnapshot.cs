@@ -66,6 +66,9 @@ public sealed class RuntimeSnapshot
     [JsonPropertyName("turn_number")]
     public int TurnNumber { get; init; }
 
+    [JsonPropertyName("spell_cooldowns")]
+    public Dictionary<string, int>? SpellCooldowns { get; init; }
+
     // ── Stats ────────────────────────────────────────────────────────────
     [JsonPropertyName("fights_total")]
     public int FightsTotal { get; init; }
@@ -91,9 +94,51 @@ public sealed class RuntimeSnapshot
     [JsonPropertyName("uptime_seconds")]
     public double UptimeSeconds { get; init; }
 
+    // Sniffer
+    [JsonPropertyName("sniffer_running")]
+    public bool SnifferRunning { get; init; }
+
+    [JsonPropertyName("sniffer_packets_captured")]
+    public int SnifferPacketsCaptured { get; init; }
+
+    [JsonPropertyName("sniffer_events_emitted")]
+    public int SnifferEventsEmitted { get; init; }
+
+    [JsonPropertyName("sniffer_last_event_ts")]
+    public double SnifferLastEventTs { get; init; }
+
+    [JsonPropertyName("sniffer_last_packet_type")]
+    public string SnifferLastPacketType { get; init; } = "";
+
+    [JsonPropertyName("sniffer_actor_id")]
+    public string SnifferActorId { get; init; } = "";
+
+    [JsonPropertyName("sniffer_error")]
+    public string SnifferError { get; init; } = "";
+
+    [JsonPropertyName("sniffer_recent_events")]
+    public List<SnifferEventInfo> SnifferRecentEvents { get; init; } = [];
+
     // ── Helpers ──────────────────────────────────────────────────────────
     public double PodsPct => PodsMax > 0 ? (double)PodsCurrent / PodsMax * 100.0 : 0.0;
     public double HpPct   => HpMax > 0   ? (double)Hp / HpMax * 100.0             : 0.0;
 
     public TimeSpan Uptime => TimeSpan.FromSeconds(UptimeSeconds);
+}
+
+public sealed class SnifferEventInfo
+{
+    [JsonPropertyName("ts")]
+    public double Ts { get; init; }
+
+    [JsonPropertyName("event_type")]
+    public string EventType { get; init; } = "";
+
+    [JsonPropertyName("summary")]
+    public string Summary { get; init; } = "";
+
+    public string FormattedTime
+        => Ts > 0
+            ? DateTimeOffset.FromUnixTimeMilliseconds((long)(Ts * 1000)).LocalDateTime.ToString("HH:mm:ss")
+            : "";
 }

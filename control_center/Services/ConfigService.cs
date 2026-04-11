@@ -81,4 +81,19 @@ public sealed class AppSettings
 
     [JsonPropertyName("routes_dir")]
     public string RoutesDir { get; set; } = "";
+
+    [JsonPropertyName("mob_database")]
+    public Dictionary<string, string> MobDatabase { get; set; } = [];
+
+    [JsonPropertyName("player_database")]
+    public Dictionary<string, PlayerDatabaseEntry> PlayerDatabase { get; set; } = [];
+}
+
+public sealed class PlayerDatabaseEntry
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; } = true;
 }

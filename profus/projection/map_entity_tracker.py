@@ -87,7 +87,7 @@ class MapEntityTracker:
         """Procesa un actor del mapa (desde GM paquete)."""
         kind = event.entity_kind
 
-        if kind == "mob_group":
+        if kind == "mob_group" and event.cell_id >= 0:
             screen_xy = self._project_cell(event.cell_id)
             mob = MobGroup(
                 actor_id=event.actor_id,
@@ -109,7 +109,7 @@ class MapEntityTracker:
                 total_level=mob.total_level,
             )))
 
-        elif kind == "removed":
+        elif kind == "removed" or event.operation in {"-", "~"} or event.cell_id < 0:
             if event.actor_id in self._mob_groups:
                 del self._mob_groups[event.actor_id]
                 asyncio.create_task(self._emit(MobGroupRemovedEvent(

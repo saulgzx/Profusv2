@@ -134,13 +134,20 @@ class TestSadidaProfile:
         assert any("h3_potencia" in l for l in labels)
         assert intents[-1].key == "space"
 
-    def test_combo1_pa5_h3_pending(self):
-        """PA=5 → H1(2)+H2(3)=5, H3 no alcanza → _h3_pending=True."""
+    def test_combo1_pa5_goes_to_combo2(self):
+        """PA=5 < COMBO1_MIN_PA(8) → no se entra al Combo 1 → va a Combo 2 (Zarza).
+        _h3_pending no se activa porque el Combo 1 nunca comenzó."""
         from profus.combat.sadida_v2 import SadidaProfile, _SPELL_POTENCIA_SILVESTRE
         prof = SadidaProfile()
         ctx = self._make_ctx(pa=5, spell_cooldowns={str(_SPELL_POTENCIA_SILVESTRE): 0})
         intents = prof.decide(ctx)
-        assert prof._h3_pending is True
+        labels = [i.label for i in intents]
+        # No entra en Combo 1: no Temblor, no Viento
+        assert not any("h1_temblor" in l for l in labels)
+        assert not any("h2_viento" in l for l in labels)
+        # _h3_pending no se activa
+        assert prof._h3_pending is False
+        # Termina con space
         assert intents[-1].key == "space"
 
     def test_h3_pending_retried_next_turn(self):

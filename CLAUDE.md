@@ -1,5 +1,10 @@
 # Profus v2 — Context Pack para Claude Code
 
+## Reglas de flujo de trabajo
+- **NUNCA usar worktrees ni crear branches.** Trabajar siempre directamente en `main` en la carpeta local del proyecto.
+- **NUNCA crear PRs.** Commitear y pushear directo a `main`.
+- No usar `EnterWorktree`. Editar archivos en `C:\Users\Alexis\OneDrive\Desktop\ProfusV2` directamente.
+
 ## Proyecto
 Bot de automatización para Dofus Retro 1.29 (mono-account, visión + sniffer TCP pasivo).
 NO hace launcher, NO inyecta código, NO MITM de conexión.
